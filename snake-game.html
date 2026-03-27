@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>贪吃蛇小游戏 🌸</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 30%, #e8eaf6 60%, #e0f7fa 100%);
+  font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', cursive, sans-serif;
+  color: #5d4037; user-select: none;
+  overflow: hidden;
+}
+h1 { margin-bottom: 8px; font-size: 28px; color: #e91e63; text-shadow: 2px 2px 0 rgba(233,30,99,0.15); letter-spacing: 2px; }
+#info { margin-bottom: 10px; font-size: 17px; display: flex; gap: 24px; color: #7b1fa2; }
+#info b { color: #e91e63; }
+canvas {
+  border: 3px solid #f8bbd0; background: #fffde7; border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(233,30,99,0.13), 0 2px 8px rgba(0,0,0,0.06);
+  touch-action: none;
+}
+#tip { margin-top: 12px; font-size: 14px; color: #ab47bc; text-align: center; line-height: 1.6; }
+#controls { margin-top: 14px; display: none; }
+#controls button {
+  width: 54px; height: 54px; font-size: 22px; border: none; border-radius: 50%;
+  background: linear-gradient(135deg, #f8bbd0, #e1bee7); color: #5d4037;
+  cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  transition: transform 0.1s;
+}
+#controls button:active { transform: scale(0.9); background: linear-gradient(135deg, #f48fb1, #ce93d8); }
+.arrow-row { display: flex; justify-content: center; gap: 6px; margin: 3px 0; }
+@media (pointer: coarse) { #controls { display: block; } }
+
+/* floating decorations */
+.deco { position: fixed; font-size: 28px; opacity: 0.25; pointer-events: none; animation: floatUp linear infinite; }
+@keyframes floatUp {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.25; }
+  90% { opacity: 0.25; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<h1>🐍 贪吃蛇 🌸</h1>
+<div id="info">
+  <span>🍬 得分: <b id="score">0</b></span>
+  <span>🏆 最高: <b id="best">0</b></span>
+</div>
+<canvas id="game" width="400" height="400"></canvas>
+<div id="tip">🎮 方向键 / WASD 控制，空格暂停，回车重新开始</div>
+<div id="controls">
+  <div class="arrow-row"><button id="btnU">🔼</button></div>
+  <div class="arrow-row"><button id="btnL">◀️</button><button id="btnD">🔽</button><button id="btnR">▶️</button></div>
+</div>
+<script>
+// floating decorations
+const decoEmojis = ['🌸','🌷','💖','⭐','🍀','🦋','✨','🌈'];
+for (let i = 0; i < 12; i++) {
+  const el = document.createElement('div');
+  el.className = 'deco';
+  el.textContent = decoEmojis[i % decoEmojis.length];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.animationDuration = (12 + Math.random() * 18) + 's';
+  el.style.animationDelay = (-Math.random() * 20) + 's';
+  el.style.fontSize = (20 + Math.random() * 20) + 'px';
+  document.body.appendChild(el);
+}
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
+const GRID = 20, COLS = canvas.width / GRID, ROWS = canvas.height / GRID;
+let snake, dir, nextDir, food, score, best = 0, running, paused, timer;
+
+const foodEmojis = ['🍎','🍓','🍑','🍒','🧁','🍩','🍬','💖'];
+let currentFoodEmoji = '🍎';
+
+// pastel colors for snake body
+const bodyColors = ['#f48fb1','#ce93d8','#b39ddb','#9fa8da','#90caf9','#80deea','#a5d6a7','#c5e1a5'];
+
+function init() {
+  snake = [{x: 10, y: 10}];
+  dir = {x: 1, y: 0};
+  nextDir = dir;
+  score = 0;
+  running = true;
+  paused = false;
+  scoreEl.textContent = 0;
+  placeFood();
+  clearInterval(timer);
+  timer = setInterval(tick, 120);
+  draw();
+}
+
+function placeFood() {
+  do { food = {x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS)}; }
+  while (snake.some(s => s.x === food.x && s.y === food.y));
+  currentFoodEmoji = foodEmojis[Math.floor(Math.random() * foodEmojis.length)];
+}
+
+function setDir(x, y) {
+  if (x !== -dir.x || y !== -dir.y) nextDir = {x, y};
+}
+
+function tick() {
+  if (!running || paused) return;
+  dir = nextDir;
+  const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS || snake.some(s => s.x === head.x && s.y === head.y)) {
+    running = false;
+    if (score > best) { best = score; bestEl.textContent = best; }
+    draw();
+    return;
+  }
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    scoreEl.textContent = score;
+    placeFood();
+  } else {
+    snake.pop();
+  }
+  draw();
+}
+
+function drawRoundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // soft grid dots
+  ctx.fillStyle = 'rgba(206,147,216,0.12)';
+  for (let i = 0; i < COLS; i++)
+    for (let j = 0; j < ROWS; j++)
+      ctx.fillRect(i * GRID + GRID / 2 - 1, j * GRID + GRID / 2 - 1, 2, 2);
+
+  // food emoji
+  ctx.font = '16px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(currentFoodEmoji, food.x * GRID + GRID / 2, food.y * GRID + GRID / 2 + 1);
+
+  // snake body
+  const len = snake.length;
+  for (let i = len - 1; i >= 0; i--) {
+    const s = snake[i];
+    const cx = s.x * GRID + GRID / 2;
+    const cy = s.y * GRID + GRID / 2;
+
+    if (i === 0) {
+      // head - larger, with face
+      ctx.fillStyle = '#66bb6a';
+      ctx.shadowColor = 'rgba(102,187,106,0.3)';
+      ctx.shadowBlur = 6;
+      drawRoundRect(s.x * GRID + 1, s.y * GRID + 1, GRID - 2, GRID - 2, 8);
+      ctx.shadowBlur = 0;
+
+      // cheeks (blush)
+      ctx.fillStyle = 'rgba(244,143,177,0.5)';
+      ctx.beginPath();
+      ctx.arc(cx - 5, cy + 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + 5, cy + 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // eyes
+      ctx.fillStyle = '#2e2e2e';
+      const eyeOffX = dir.x * 2, eyeOffY = dir.y * 2;
+      ctx.beginPath();
+      ctx.arc(cx - 3.5 + eyeOffX, cy - 2 + eyeOffY, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + 3.5 + eyeOffX, cy - 2 + eyeOffY, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // eye highlights
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(cx - 2.5 + eyeOffX, cy - 2.8 + eyeOffY, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + 4.5 + eyeOffX, cy - 2.8 + eyeOffY, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // smile
+      ctx.strokeStyle = '#2e2e2e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 2, 3, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    } else {
+      // body segments - pastel gradient
+      const colorIdx = i % bodyColors.length;
+      ctx.fillStyle = bodyColors[colorIdx];
+      ctx.shadowColor = 'rgba(0,0,0,0.06)';
+      ctx.shadowBlur = 3;
+      const shrink = Math.min(i * 0.15, 2);
+      drawRoundRect(s.x * GRID + 1.5 + shrink / 2, s.y * GRID + 1.5 + shrink / 2, GRID - 3 - shrink, GRID - 3 - shrink, 6);
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  // overlays
+  if (!running) {
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#e91e63';
+    ctx.font = 'bold 28px "ZCOOL KuaiLe", cursive';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('💫 游戏结束 💫', canvas.width / 2, canvas.height / 2 - 18);
+    ctx.font = '16px "ZCOOL KuaiLe", cursive';
+    ctx.fillStyle = '#7b1fa2';
+    ctx.fillText('得分 ' + score + '  ·  按回车重新开始', canvas.width / 2, canvas.height / 2 + 16);
+  }
+  if (paused && running) {
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ab47bc';
+    ctx.font = 'bold 28px "ZCOOL KuaiLe", cursive';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⏸️ 暂停中~', canvas.width / 2, canvas.height / 2);
+  }
+}
+
+// keyboard
+document.addEventListener('keydown', e => {
+  const map = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+  if (map[e.key]) { setDir(...map[e.key]); e.preventDefault(); }
+  if (e.key === ' ') { paused = !paused; draw(); e.preventDefault(); }
+  if (e.key === 'Enter') init();
+});
+
+// mobile buttons
+document.getElementById('btnU').onclick = () => setDir(0, -1);
+document.getElementById('btnD').onclick = () => setDir(0, 1);
+document.getElementById('btnL').onclick = () => setDir(-1, 0);
+document.getElementById('btnR').onclick = () => setDir(1, 0);
+
+// touch swipe
+let tx, ty;
+canvas.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });
+canvas.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+  if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+  else setDir(0, dy > 0 ? 1 : -1);
+});
+
+init();
+</script>
+</body>
+</html>

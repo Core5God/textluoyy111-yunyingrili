@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运营需求指引</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #7B6FE8;
+  --secondary: #A78BFA;
+  --accent: #F472B6;
+  --bg: linear-gradient(180deg, #B8DDFB 0%, #C5E0FC 30%, #D6E8FD 60%, #C8D8F8 100%);
+  --card: rgba(255,255,255,0.42);
+  --card-hover: rgba(255,255,255,0.6);
+  --text: #2D3748;
+  --text-muted: #64748B;
+  --radius: 28px;
+  --shadow: 0 8px 32px rgba(120,100,200,0.15);
+  --glass: blur(24px);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  background: var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== 背景装饰 - 3D气泡 + 彩色飘带 ===== */
+.bg-orbs {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+/* 彩色飘带/波浪 */
+.bg-orbs::before, .bg-orbs::after {
+  content: ''; position: absolute; border-radius: 50%;
+  filter: blur(2px); opacity: 0.5;
+}
+.bg-orbs::before {
+  width: 900px; height: 200px; top: 6%; left: -10%;
+  background: linear-gradient(90deg, rgba(255,180,120,0.45), rgba(255,140,170,0.3), rgba(180,140,255,0.35), rgba(120,180,255,0.3));
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  transform: rotate(-12deg);
+  animation: ribbon1 18s ease-in-out infinite alternate;
+}
+.bg-orbs::after {
+  width: 800px; height: 180px; top: 10%; right: -15%;
+  background: linear-gradient(90deg, rgba(120,160,255,0.35), rgba(160,120,255,0.3), rgba(255,160,200,0.25));
+  border-radius: 50% 50% 50% 50% / 40% 60% 40% 60%;
+  transform: rotate(8deg);
+  animation: ribbon2 20s ease-in-out infinite alternate;
+}
+@keyframes ribbon1 {
+  0% { transform: rotate(-12deg) translateX(0); }
+  100% { transform: rotate(-8deg) translateX(60px); }
+}
+@keyframes ribbon2 {
+  0% { transform: rotate(8deg) translateX(0); }
+  100% { transform: rotate(12deg) translateX(-50px); }
+}
+/* 3D 气泡 */
+.bg-orbs span {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.15) 50%, rgba(200,220,255,0.05) 70%, transparent);
+  box-shadow: inset 0 -6px 16px rgba(120,160,220,0.2), 0 6px 24px rgba(120,160,220,0.12), inset 2px 2px 8px rgba(255,255,255,0.6);
+  animation: bubble 14s ease-in-out infinite alternate;
+}
+.bg-orbs span:nth-child(1) { width: 140px; height: 140px; top: 5%; left: 3%; animation-delay: 0s; }
+.bg-orbs span:nth-child(2) { width: 90px; height: 90px; top: 18%; right: 8%; animation-delay: -3s; }
+.bg-orbs span:nth-child(3) { width: 65px; height: 65px; top: 50%; left: 6%; animation-delay: -6s; }
+.bg-orbs span:nth-child(4) { width: 110px; height: 110px; bottom: 12%; right: 4%; animation-delay: -9s; }
+.bg-orbs span:nth-child(5) { width: 50px; height: 50px; top: 35%; right: 22%; animation-delay: -2s; }
+.bg-orbs span:nth-child(6) { width: 75px; height: 75px; bottom: 28%; left: 18%; animation-delay: -5s; }
+.bg-orbs span:nth-child(7) { width: 40px; height: 40px; top: 12%; left: 40%; animation-delay: -7s; }
+.bg-orbs span:nth-child(8) { width: 55px; height: 55px; bottom: 40%; right: 12%; animation-delay: -4s; }
+.bg-orbs span:nth-child(9) { width: 35px; height: 35px; top: 65%; right: 35%; animation-delay: -8s; }
+.bg-orbs span:nth-child(10) { width: 85px; height: 85px; top: 75%; left: 45%; animation-delay: -1s; }
+
+@keyframes bubble {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-20px) scale(1.05); }
+  100% { transform: translateY(10px) scale(0.95); }
+}
+
+/* ===== 导航 ===== */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  background: rgba(255,255,255,0.5);
+  border-bottom: 1px solid rgba(255,255,255,0.6);
+  padding: 0 40px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 20px rgba(120,160,220,0.08);
+}
+.nav-logo { font-size: 18px; font-weight: 700; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 8px; }
+.nav-links a {
+  color: var(--text-muted); text-decoration: none; padding: 8px 16px;
+  border-radius: 12px; font-size: 14px; transition: all 0.3s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); background: rgba(255,255,255,0.5); }
+
+/* ===== Hero ===== */
+.hero {
+  position: relative; z-index: 1;
+  text-align: center; padding: 100px 20px 60px;
+}
+.hero h1 {
+  font-size: clamp(36px, 6vw, 64px); font-weight: 800;
+  background: linear-gradient(135deg, #4A3F8A 0%, var(--primary) 40%, var(--accent) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2; margin-bottom: 20px;
+}
+.hero .slogan {
+  font-size: clamp(16px, 2.5vw, 22px); color: var(--text-muted);
+  letter-spacing: 4px; margin-bottom: 40px;
+}
+.hero-cards {
+  display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+  max-width: 900px; margin: 0 auto;
+}
+.hero-card {
+  flex: 1; min-width: 240px; max-width: 280px;
+  background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.7);
+  backdrop-filter: blur(24px) saturate(1.3); -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  border-radius: var(--radius); padding: 32px 24px;
+  text-decoration: none; color: var(--text);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer; position: relative; overflow: hidden;
+  box-shadow: 0 4px 24px rgba(120,160,220,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.hero-card::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: conic-gradient(from 180deg, rgba(255,180,120,0.12), rgba(180,120,255,0.12), rgba(120,180,255,0.12), rgba(255,140,180,0.12), rgba(255,180,120,0.12));
+  opacity: 0; transition: opacity 0.5s; animation: cardShimmer 8s linear infinite;
+}
+@keyframes cardShimmer { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.hero-card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 16px 48px rgba(120,140,220,0.22), inset 0 1px 0 rgba(255,255,255,0.8); border-color: rgba(180,160,255,0.5); }
+.hero-card:hover::before { opacity: 1; }
+.hero-card .icon { font-size: 40px; margin-bottom: 16px; display: block; position: relative; z-index: 1;
+  width: 64px; height: 64px; line-height: 64px; text-align: center;
+  background: linear-gradient(135deg, rgba(255,180,120,0.25), rgba(180,140,255,0.2));
+  border-radius: 18px; border: 1px solid rgba(255,255,255,0.5);
+}
+.hero-card h3 { font-size: 18px; margin-bottom: 8px; position: relative; z-index: 1; }
+.hero-card p { font-size: 13px; color: var(--text-muted); position: relative; z-index: 1; }
+
+/* ===== 板块通用 ===== */
+.section {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+  padding: 80px 20px;
+}
+.section-title {
+  font-size: 32px; font-weight: 700; margin-bottom: 12px;
+  background: linear-gradient(135deg, #3D3580, var(--primary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.section-desc { color: var(--text-muted); margin-bottom: 40px; font-size: 15px; }
+
+/* ===== 运营日历 ===== */
+.calendar-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.calendar-header h3 { font-size: 22px; }
+.calendar-nav { display: flex; gap: 8px; }
+.calendar-nav button {
+  background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.6);
+  color: var(--text); width: 36px; height: 36px; border-radius: 12px;
+  cursor: pointer; font-size: 16px; transition: all 0.3s;
+  backdrop-filter: blur(12px);
+}
+.calendar-nav button:hover { background: rgba(255,255,255,0.65); border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(120,160,220,0.12); }
+
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+}
+.calendar-grid .weekday {
+  text-align: center; font-size: 12px; color: var(--text-muted);
+  padding: 8px 0; font-weight: 600;
+}
+.calendar-day {
+  aspect-ratio: 1; border-radius: 16px;
+  background: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer; transition: all 0.3s; position: relative;
+  padding: 4px; backdrop-filter: blur(12px);
+  box-shadow: 0 2px 8px rgba(120,160,220,0.06);
+}
+.calendar-day:hover { border-color: var(--primary); background: rgba(255,255,255,0.55); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(120,160,220,0.12); }
+.calendar-day.today { border-color: var(--accent); background: linear-gradient(135deg, rgba(255,180,200,0.2), rgba(244,114,182,0.15)); box-shadow: 0 4px 16px rgba(244,114,182,0.15); }
+.calendar-day.holiday .day-num { color: var(--accent); }
+.calendar-day.has-event::after {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--primary); position: absolute; bottom: 6px;
+}
+.calendar-day.empty { background: transparent; cursor: default; }
+.day-num { font-weight: 600; }
+.day-holiday { font-size: 9px; color: var(--accent); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* 日历事项面板 */
+.events-panel {
+  margin-top: 24px; background: rgba(255,255,255,0.4); border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.6); padding: 24px;
+  min-height: 120px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 4px 20px rgba(120,160,220,0.08);
+}
+.events-panel h4 { font-size: 16px; margin-bottom: 16px; }
+.event-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 14px;
+  background: rgba(255,255,255,0.3); margin-bottom: 8px;
+  border-left: 3px solid var(--primary);
+  backdrop-filter: blur(8px); transition: all 0.3s;
+}
+.event-item:hover { background: rgba(255,255,255,0.45); transform: translateX(4px); }
+.event-item.type-activity { border-left-color: var(--accent); }
+.event-item.type-promo { border-left-color: #00CEC9; }
+.event-item.type-content { border-left-color: #FDCB6E; }
+.event-tag {
+  font-size: 11px; padding: 2px 8px; border-radius: 6px;
+  background: rgba(108,92,231,0.2); color: var(--secondary); white-space: nowrap;
+}
+.event-item.type-activity .event-tag { background: rgba(253,121,168,0.2); color: var(--accent); }
+.event-item.type-promo .event-tag { background: rgba(0,206,201,0.2); color: #00CEC9; }
+.event-item.type-content .event-tag { background: rgba(253,203,110,0.2); color: #FDCB6E; }
+.event-name { font-size: 14px; flex: 1; }
+.no-events { color: var(--text-muted); font-size: 14px; text-align: center; padding: 20px; }
+
+/* ===== 历史案例 ===== */
+.case-filters {
+  display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.case-filter {
+  padding: 8px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.5);
+  background: rgba(255,255,255,0.4); color: var(--text-muted); cursor: pointer;
+  font-size: 13px; transition: all 0.3s; backdrop-filter: blur(12px);
+}
+.case-filter:hover, .case-filter.active {
+  background: linear-gradient(135deg, rgba(160,120,255,0.85), rgba(120,160,255,0.85));
+  color: #fff; border-color: transparent; box-shadow: 0 4px 16px rgba(140,120,255,0.25);
+}
+.case-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+}
+.case-card {
+  background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.6);
+  border-radius: var(--radius); padding: 24px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 4px 20px rgba(120,160,220,0.08), inset 0 1px 0 rgba(255,255,255,0.5);
+}
+.case-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(120,160,220,0.18), inset 0 1px 0 rgba(255,255,255,0.7); border-color: rgba(180,160,255,0.4); }
+.case-card .case-type-tag {
+  display: inline-block; font-size: 11px; padding: 4px 12px;
+  border-radius: 10px; margin-bottom: 12px; font-weight: 500;
+}
+.case-card .case-type-tag.sys { background: linear-gradient(135deg, rgba(120,100,232,0.2), rgba(160,140,255,0.15)); color: var(--primary); }
+.case-card .case-type-tag.event { background: linear-gradient(135deg, rgba(255,120,170,0.2), rgba(255,160,200,0.15)); color: var(--accent); }
+.case-card .case-type-tag.column { background: linear-gradient(135deg, rgba(0,206,201,0.2), rgba(100,220,210,0.15)); color: #00B5AD; }
+.case-card h4 { font-size: 16px; margin-bottom: 8px; }
+.case-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.case-card .case-meta { margin-top: 12px; font-size: 12px; color: var(--text-muted); display: flex; gap: 16px; }
+
+/* ===== Footer ===== */
+footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 40px 20px;
+  border-top: 1px solid rgba(255,255,255,0.4);
+  color: var(--text-muted); font-size: 13px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  nav { padding: 0 16px; }
+  .hero { padding: 60px 16px 40px; }
+  .hero-cards { flex-direction: column; align-items: center; }
+  .hero-card { max-width: 100%; }
+  .calendar-grid .weekday, .calendar-day { font-size: 12px; }
+  .case-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<nav>
+  <div class="nav-logo">🚀 运营中心</div>
+  <div class="nav-links">
+    <a href="#home" class="active">首页</a>
+    <a href="#calendar">运营日历</a>
+    <a href="#cases">历史案例</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <h1>运营需求指引</h1>
+  <p class="slogan">让你的产品，被更多人看见</p>
+  <div class="hero-cards">
+    <a class="hero-card" id="card-submit" onclick="window.open('https://example.feishu.cn/base/xxx','_blank')">
+      <span class="icon">📋</span>
+      <h3>需求提报</h3>
+      <p>点击跳转飞书多维表，提交你的运营需求</p>
+    </a>
+    <a class="hero-card" onclick="document.getElementById('calendar').scrollIntoView({behavior:'smooth'})">
+      <span class="icon">📅</span>
+      <h3>运营日历</h3>
+      <p>查看运营排期、节日节点与每日事项</p>
+    </a>
+    <a class="hero-card" onclick="document.getElementById('cases').scrollIntoView({behavior:'smooth'})">
+      <span class="icon">🏆</span>
+      <h3>历史案例</h3>
+      <p>浏览过往推广案例，获取灵感参考</p>
+    </a>
+  </div>
+</section>
+
+<!-- 运营日历 -->
+<section class="section" id="calendar">
+  <div class="section-title">运营日历</div>
+  <div class="section-desc">掌握运营节奏，不错过每一个关键节点</div>
+  <div class="calendar-header">
+    <h3 id="calendarTitle"></h3>
+    <div class="calendar-nav">
+      <button onclick="changeMonth(-1)">‹</button>
+      <button onclick="changeMonth(0)">今</button>
+      <button onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+  <div class="calendar-grid" id="calendarGrid"></div>
+  <div class="events-panel">
+    <h4 id="eventsTitle">选择日期查看事项</h4>
+    <div id="eventsList"><div class="no-events">点击日历中的日期查看当天运营事项</div></div>
+  </div>
+</section>
+
+<!-- 历史案例 -->
+<section class="section" id="cases">
+  <div class="section-title">历史案例</div>
+  <div class="section-desc">从过往经验中汲取灵感，让每次推广更有效</div>
+  <div class="case-filters">
+    <button class="case-filter active" onclick="filterCases('all', this)">全部</button>
+    <button class="case-filter" onclick="filterCases('sys', this)">系统功能</button>
+    <button class="case-filter" onclick="filterCases('event', this)">活动策划</button>
+    <button class="case-filter" onclick="filterCases('column', this)">栏目</button>
+  </div>
+  <div class="case-grid" id="caseGrid"></div>
+</section>
+
+<footer>© 2026 运营中心 · 让你的产品，被更多人看见</footer>
+
+<script>
+// ===== 节日数据 =====
+const holidays = {
+  '1-1': '元旦', '2-14': '情人节', '3-8': '妇女节', '3-12': '植树节',
+  '4-1': '愚人节', '5-1': '劳动节', '5-4': '青年节', '6-1': '儿童节',
+  '6-18': '618', '7-1': '建党节', '8-1': '建军节', '9-10': '教师节',
+  '10-1': '国庆节', '10-2': '国庆节', '10-3': '国庆节',
+  '10-31': '万圣节', '11-11': '双十一', '12-12': '双十二',
+  '12-24': '平安夜', '12-25': '圣诞节'
+};
+
+// ===== 运营事项数据 =====
+const events = {
+  '2026-3-25': [
+    { name: 'IT服务日', type: 'activity', tag: '活动' },
+    { name: '灵犀全员推广', type: 'promo', tag: '功能推广' }
+  ],
+  '2026-3-26': [
+    { name: '新功能上线宣传', type: 'promo', tag: '功能推广' }
+  ],
+  '2026-3-28': [
+    { name: '月度运营复盘', type: 'content', tag: '内容运营' }
+  ],
+  '2026-4-1': [
+    { name: '愚人节趣味活动', type: 'activity', tag: '活动' }
+  ],
+  '2026-4-10': [
+    { name: 'IT服务日', type: 'activity', tag: '活动' },
+    { name: '系统升级通知推送', type: 'promo', tag: '功能推广' }
+  ],
+  '2026-5-1': [
+    { name: '劳动节专题活动', type: 'activity', tag: '活动' }
+  ],
+  '2026-11-11': [
+    { name: '双十一运营专场', type: 'activity', tag: '活动' }
+  ]
+};
+
+// ===== 历史案例数据 =====
+const cases = [
+  { type: 'sys', title: '灵犀智能助手全员推广', desc: '通过全员邮件+飞书群推送，配合操作指引视频，实现灵犀助手在全公司范围内的快速推广，首周活跃用户突破2000人。', date: '2026-02', result: '首周DAU 2000+' },
+  { type: 'sys', title: 'OA系统新版本上线宣传', desc: '制作功能对比图和操作手册，通过分批培训+线上答疑的方式完成新版OA系统的平稳过渡。', date: '2026-01', result: '迁移完成率98%' },
+  { type: 'event', title: 'IT服务日品牌活动', desc: '每月固定IT服务日，设置现场答疑、设备检测、效率工具分享等环节，打造IT部门服务品牌。', date: '2026-03', result: '满意度96%' },
+  { type: 'event', title: '黑客马拉松创新大赛', desc: '组织跨部门技术创新比赛，48小时内产出创新原型，优秀项目获得孵化资源支持。', date: '2025-12', result: '参赛32支队伍' },
+  { type: 'column', title: '「效率加速器」系列专栏', desc: '每周推送一期效率工具使用技巧，涵盖快捷键、自动化脚本、AI辅助等主题，持续提升员工数字化能力。', date: '2026-01', result: '平均阅读量800+' },
+  { type: 'column', title: '「技术前沿」月刊', desc: '每月汇编行业技术趋势、内部技术分享精华，以图文并茂的形式传递技术价值。', date: '2025-11', result: '订阅人数1200+' },
+  { type: 'sys', title: '权限管理系统优化推广', desc: '简化权限申请流程，新增自助查询功能，通过对比视频展示优化前后差异，推动全员使用新流程。', date: '2025-10', result: '工单量降低40%' },
+  { type: 'event', title: '年度安全意识宣传周', desc: '通过趣味问答、钓鱼邮件模拟、安全知识竞赛等形式，提升全员信息安全意识。', date: '2025-09', result: '参与率85%' }
+];
+
+// ===== 日历逻辑 =====
+let currentDate = new Date();
+let currentYear = currentDate.getFullYear();
+let currentMonth = currentDate.getMonth();
+
+function changeMonth(delta) {
+  if (delta === 0) {
+    currentYear = new Date().getFullYear();
+    currentMonth = new Date().getMonth();
+  } else {
+    currentMonth += delta;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const months = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  document.getElementById('calendarTitle').textContent = `${currentYear}年 ${months[currentMonth]}`;
+
+  const grid = document.getElementById('calendarGrid');
+  const weekdays = ['日','一','二','三','四','五','六'];
+  let html = weekdays.map(d => `<div class="weekday">${d}</div>`).join('');
+
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const today = new Date();
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="calendar-day empty"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${currentMonth + 1}-${d}`;
+    const eventKey = `${currentYear}-${currentMonth + 1}-${d}`;
+    const isToday = d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
+    const holiday = holidays[key];
+    const hasEvent = events[eventKey];
+
+    let cls = 'calendar-day';
+    if (isToday) cls += ' today';
+    if (holiday) cls += ' holiday';
+    if (hasEvent) cls += ' has-event';
+
+    html += `<div class="${cls}" onclick="selectDay(${d})">
+      <span class="day-num">${d}</span>
+      ${holiday ? `<span class="day-holiday">${holiday}</span>` : ''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function selectDay(day) {
+  const eventKey = `${currentYear}-${currentMonth + 1}-${day}`;
+  const dateStr = `${currentYear}年${currentMonth + 1}月${day}日`;
+  const holidayKey = `${currentMonth + 1}-${day}`;
+
+  document.getElementById('eventsTitle').textContent = dateStr + (holidays[holidayKey] ? ` · ${holidays[holidayKey]}` : '');
+
+  const dayEvents = events[eventKey];
+  const list = document.getElementById('eventsList');
+
+  if (!dayEvents) {
+    list.innerHTML = '<div class="no-events">当天暂无运营事项安排</div>';
+    return;
+  }
+
+  list.innerHTML = dayEvents.map(e =>
+    `<div class="event-item type-${e.type}">
+      <span class="event-tag">${e.tag}</span>
+      <span class="event-name">${e.name}</span>
+    </div>`
+  ).join('');
+}
+
+// ===== 历史案例逻辑 =====
+function renderCases(filter) {
+  const filtered = filter === 'all' ? cases : cases.filter(c => c.type === filter);
+  const typeMap = { sys: '系统功能', event: '活动策划', column: '栏目' };
+
+  document.getElementById('caseGrid').innerHTML = filtered.map(c =>
+    `<div class="case-card">
+      <span class="case-type-tag ${c.type}">${typeMap[c.type]}</span>
+      <h4>${c.title}</h4>
+      <p>${c.desc}</p>
+      <div class="case-meta">
+        <span>📅 ${c.date}</span>
+        <span>📊 ${c.result}</span>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function filterCases(type, el) {
+  document.querySelectorAll('.case-filter').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderCases(type);
+}
+
+// ===== 导航高亮 =====
+const navLinks = document.querySelectorAll('.nav-links a');
+navLinks.forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    navLinks.forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ===== 初始化 =====
+renderCalendar();
+renderCases('all');
+</script>
+</body>
+</html>
