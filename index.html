@@ -3,521 +3,728 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>运营需求指引</title>
+<title>DIC运营需求流程指引</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#C5DFFA;--card:rgba(255,255,255,.42);--text:#1A2B4A;--sub:#4A6080;--muted:#7A92AD;
+  --accent:#7B9EF8;--accent-dark:#5580E8;--accent-light:rgba(123,158,248,.18);--accent-bg:rgba(123,158,248,.1);
+  --green:#10B981;--green-light:rgba(16,185,129,.12);
+  --blue:#F97316;--blue-light:rgba(249,115,22,.1);
+  --amber:#F59E0B;--amber-light:rgba(245,158,11,.12);
+  --red:#EF4444;--red-light:rgba(239,68,68,.1);
+  --purple:#A78BFA;--purple-light:rgba(167,139,250,.12);
+  --pink:#F472B6;--pink-light:rgba(244,114,182,.12);
+  --border:rgba(255,255,255,.6);--border-light:rgba(255,255,255,.4);--radius:28px;
+  --glass:rgba(255,255,255,.28);--glass-border:rgba(255,255,255,.55);
+  --shadow-sm:0 4px 12px rgba(30,60,120,.05);
+  --shadow:0 12px 44px rgba(30,60,120,.08);
+  --shadow-md:0 20px 56px rgba(30,60,120,.1);
+  --shadow-lg:0 28px 72px rgba(30,60,120,.14);
+  --inflate:0 10px 0 rgba(255,255,255,.6) inset, 0 -6px 16px rgba(0,0,0,.04) inset;
+}
+body{font-family:'Segoe UI','Inter',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(160deg,#B8D6F8 0%,#C8E0FC 30%,#DDD0F2 60%,#F2D4E4 85%,#B8D6F8 100%);background-attachment:fixed;color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+body::before{content:'';position:fixed;top:-140px;right:-120px;width:700px;height:700px;background:radial-gradient(circle,rgba(255,143,171,.25) 0%,rgba(255,176,122,.15) 30%,transparent 55%);border-radius:50%;pointer-events:none;z-index:0;animation:orbFloat 14s ease-in-out infinite}
+body::after{content:'';position:fixed;bottom:-160px;left:-120px;width:650px;height:650px;background:radial-gradient(circle,rgba(184,154,255,.25) 0%,rgba(126,182,255,.12) 35%,transparent 55%);border-radius:50%;pointer-events:none;z-index:0;animation:orbFloat 16s ease-in-out infinite reverse}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-25px) scale(1.08)}}
+@keyframes bubbleFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-22px) scale(1.12)}}
+@keyframes ribbonFlow{0%{transform:rotate(-8deg) translateX(0)}50%{transform:rotate(-5deg) translateX(30px)}100%{transform:rotate(-8deg) translateX(0)}}
+@keyframes sphere3d{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-20px) scale(1.14)}60%{transform:translateY(-8px) scale(1.05)}}
+@keyframes ribbonWave{0%{transform:rotate(-6deg) scaleX(1)}25%{transform:rotate(-3deg) scaleX(1.03)}50%{transform:rotate(-6deg) scaleX(.97)}75%{transform:rotate(-9deg) scaleX(1.02)}100%{transform:rotate(-6deg) scaleX(1)}}
+@keyframes inflateIn{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.doodle-bg{display:none}
+.page{max-width:1140px;margin:0 auto;padding:20px 24px;position:relative;z-index:1}
+/* 3D spheres - glossy glass balls */
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.orb-1{width:95px;height:95px;top:8%;left:4%;background:radial-gradient(circle at 35% 25%,#fff 0%,rgba(255,143,171,.7) 20%,rgba(255,100,145,.5) 48%,rgba(230,70,120,.25) 78%);box-shadow:0 16px 48px rgba(255,100,145,.32),inset 0 -16px 28px rgba(220,60,100,.12),inset 0 6px 12px rgba(255,255,255,.9);animation:sphere3d 7s ease-in-out infinite}
+.orb-2{width:62px;height:62px;top:40%;right:3%;background:radial-gradient(circle at 35% 25%,#fff 0%,rgba(126,182,255,.75) 20%,rgba(90,150,240,.5) 48%,rgba(60,115,210,.22) 78%);box-shadow:0 12px 38px rgba(90,150,240,.3),inset 0 -12px 22px rgba(60,115,210,.1),inset 0 5px 10px rgba(255,255,255,.9);animation:sphere3d 9s ease-in-out infinite 1s}
+.orb-3{width:118px;height:118px;bottom:16%;left:30%;background:radial-gradient(circle at 35% 25%,#fff 0%,rgba(184,154,255,.7) 20%,rgba(150,120,240,.48) 48%,rgba(120,88,215,.22) 78%);box-shadow:0 18px 56px rgba(150,120,240,.28),inset 0 -18px 32px rgba(120,88,215,.1),inset 0 7px 14px rgba(255,255,255,.85);animation:sphere3d 11s ease-in-out infinite 2s}
+.orb-4{position:fixed;width:44px;height:44px;top:24%;right:15%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0%,rgba(126,221,194,.72) 22%,rgba(80,195,160,.42) 52%,rgba(50,165,130,.18) 80%);box-shadow:0 8px 26px rgba(80,195,160,.25),inset 0 -8px 16px rgba(50,165,130,.1),inset 0 4px 7px rgba(255,255,255,.9);pointer-events:none;z-index:0;animation:sphere3d 8s ease-in-out infinite 1.5s}
+.orb-5{position:fixed;width:36px;height:36px;top:60%;left:6%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0%,rgba(255,214,107,.78) 22%,rgba(245,185,60,.48) 52%,rgba(215,155,30,.18) 80%);box-shadow:0 7px 22px rgba(245,185,60,.25),inset 0 -7px 14px rgba(215,155,30,.1),inset 0 3px 6px rgba(255,255,255,.9);pointer-events:none;z-index:0;animation:sphere3d 10s ease-in-out infinite 0.5s}
+.orb-6{position:fixed;width:68px;height:68px;bottom:26%;right:8%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0%,rgba(255,176,122,.72) 22%,rgba(245,140,80,.45) 52%,rgba(215,110,50,.18) 80%);box-shadow:0 10px 34px rgba(245,140,80,.25),inset 0 -10px 20px rgba(215,110,50,.1),inset 0 4px 8px rgba(255,255,255,.9);pointer-events:none;z-index:0;animation:sphere3d 12s ease-in-out infinite 3s}
+/* 3D ribbon - flowing gradient band */
+.ribbon-deco{position:fixed;top:1%;left:-12%;width:140%;height:160px;pointer-events:none;z-index:0;opacity:.55;animation:ribbonWave 18s ease-in-out infinite;transform-origin:center}
+.ribbon-deco::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(255,176,122,.45),rgba(184,154,255,.4) 25%,rgba(126,182,255,.45) 50%,rgba(126,221,194,.35) 75%,rgba(255,143,171,.4));border-radius:60% 40% 55% 45%/50% 60% 40% 50%;filter:blur(0.5px);box-shadow:0 12px 40px rgba(180,160,220,.12),inset 0 6px 16px rgba(255,255,255,.5),inset 0 -6px 12px rgba(0,0,0,.03)}
+.ribbon-deco::after{content:'';position:absolute;top:8px;left:2%;width:96%;height:55%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 30%,rgba(255,255,255,.6) 50%,rgba(255,255,255,.5) 70%,transparent);border-radius:60% 40% 55% 45%/50% 60% 40% 50%;filter:blur(3px)}
+.ribbon-deco2{position:fixed;bottom:5%;right:-10%;width:95%;height:110px;pointer-events:none;z-index:0;opacity:.4;animation:ribbonWave 22s ease-in-out infinite reverse;transform-origin:center}
+.ribbon-deco2::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(140,180,250,.35),rgba(170,220,200,.3) 30%,rgba(240,200,160,.35) 60%,rgba(200,170,240,.3));border-radius:45% 55% 40% 60%/55% 45% 55% 45%;filter:blur(1px);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(160,180,220,.06),inset 0 3px 10px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.015)}
+.ribbon-deco2::after{content:'';position:absolute;top:6px;left:3%;width:94%;height:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4) 30%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.4) 70%,transparent);border-radius:45% 55% 40% 60%/55% 45% 55% 45%;filter:blur(2px)}
 
-:root {
-  --primary: #7B6FE8;
-  --secondary: #A78BFA;
-  --accent: #F472B6;
-  --bg: linear-gradient(180deg, #B8DDFB 0%, #C5E0FC 30%, #D6E8FD 60%, #C8D8F8 100%);
-  --card: rgba(255,255,255,0.42);
-  --card-hover: rgba(255,255,255,0.6);
-  --text: #2D3748;
-  --text-muted: #64748B;
-  --radius: 28px;
-  --shadow: 0 8px 32px rgba(120,100,200,0.15);
-  --glass: blur(24px);
-}
+/* Header bar */
+.top-banner{background:linear-gradient(135deg,rgba(126,182,255,.4),rgba(184,154,255,.35),rgba(255,143,171,.25));backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);border:1.5px solid rgba(255,255,255,.65);border-radius:var(--radius);padding:16px 28px;margin-bottom:22px;color:var(--text);font-size:.84rem;text-align:center;font-weight:500;letter-spacing:.3px;box-shadow:0 12px 44px rgba(100,140,200,.12),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -3px 10px rgba(100,140,200,.04);animation:inflateIn .6s ease-out}
+.top-banner::before,.top-banner::after{display:none}
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
-  background: var(--bg);
-  background-attachment: fixed;
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+/* Title */
+.title-block{text-align:center;padding:36px 0 30px}
+.title-letters{display:flex;justify-content:center;gap:3px;margin-bottom:10px}
+.title-letters span{display:inline-flex;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;background:none!important;box-shadow:none;animation:none;border-radius:0;width:auto;height:auto;color:var(--text);letter-spacing:-1px;text-shadow:0 3px 16px rgba(100,140,200,.15)}
+.title-letters span:nth-child(-n+3){background:linear-gradient(135deg,#7B9EF8,#B08CF8)!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;text-shadow:none;filter:drop-shadow(0 2px 8px rgba(123,158,248,.3))}
+.title-letters span:hover{transform:none}
+.title-letters span::before,.title-letters span::after{display:none}
+.slogan{color:var(--muted);font-size:.84rem;letter-spacing:5px;font-weight:400;background:none;-webkit-text-fill-color:var(--muted);text-transform:uppercase}
+.doodle{display:none}
 
-/* ===== 背景装饰 - 3D气泡 + 彩色飘带 ===== */
-.bg-orbs {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-}
-/* 彩色飘带/波浪 */
-.bg-orbs::before, .bg-orbs::after {
-  content: ''; position: absolute; border-radius: 50%;
-  filter: blur(2px); opacity: 0.5;
-}
-.bg-orbs::before {
-  width: 900px; height: 200px; top: 6%; left: -10%;
-  background: linear-gradient(90deg, rgba(255,180,120,0.45), rgba(255,140,170,0.3), rgba(180,140,255,0.35), rgba(120,180,255,0.3));
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  transform: rotate(-12deg);
-  animation: ribbon1 18s ease-in-out infinite alternate;
-}
-.bg-orbs::after {
-  width: 800px; height: 180px; top: 10%; right: -15%;
-  background: linear-gradient(90deg, rgba(120,160,255,0.35), rgba(160,120,255,0.3), rgba(255,160,200,0.25));
-  border-radius: 50% 50% 50% 50% / 40% 60% 40% 60%;
-  transform: rotate(8deg);
-  animation: ribbon2 20s ease-in-out infinite alternate;
-}
-@keyframes ribbon1 {
-  0% { transform: rotate(-12deg) translateX(0); }
-  100% { transform: rotate(-8deg) translateX(60px); }
-}
-@keyframes ribbon2 {
-  0% { transform: rotate(8deg) translateX(0); }
-  100% { transform: rotate(12deg) translateX(-50px); }
-}
-/* 3D 气泡 */
-.bg-orbs span {
-  position: absolute; border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.15) 50%, rgba(200,220,255,0.05) 70%, transparent);
-  box-shadow: inset 0 -6px 16px rgba(120,160,220,0.2), 0 6px 24px rgba(120,160,220,0.12), inset 2px 2px 8px rgba(255,255,255,0.6);
-  animation: bubble 14s ease-in-out infinite alternate;
-}
-.bg-orbs span:nth-child(1) { width: 140px; height: 140px; top: 5%; left: 3%; animation-delay: 0s; }
-.bg-orbs span:nth-child(2) { width: 90px; height: 90px; top: 18%; right: 8%; animation-delay: -3s; }
-.bg-orbs span:nth-child(3) { width: 65px; height: 65px; top: 50%; left: 6%; animation-delay: -6s; }
-.bg-orbs span:nth-child(4) { width: 110px; height: 110px; bottom: 12%; right: 4%; animation-delay: -9s; }
-.bg-orbs span:nth-child(5) { width: 50px; height: 50px; top: 35%; right: 22%; animation-delay: -2s; }
-.bg-orbs span:nth-child(6) { width: 75px; height: 75px; bottom: 28%; left: 18%; animation-delay: -5s; }
-.bg-orbs span:nth-child(7) { width: 40px; height: 40px; top: 12%; left: 40%; animation-delay: -7s; }
-.bg-orbs span:nth-child(8) { width: 55px; height: 55px; bottom: 40%; right: 12%; animation-delay: -4s; }
-.bg-orbs span:nth-child(9) { width: 35px; height: 35px; top: 65%; right: 35%; animation-delay: -8s; }
-.bg-orbs span:nth-child(10) { width: 85px; height: 85px; top: 75%; left: 45%; animation-delay: -1s; }
+/* Nav */
+.nav-tabs{display:flex;justify-content:center;gap:6px;padding:10px 20px;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;background:linear-gradient(135deg,rgba(184,214,248,.82) 0%,rgba(200,224,252,.78) 35%,rgba(221,208,242,.78) 65%,rgba(242,212,228,.78) 100%);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);width:fit-content;border-radius:22px;border:1px solid rgba(255,255,255,.5);box-shadow:0 4px 24px rgba(123,158,248,.12),0 2px 8px rgba(255,255,255,.3) inset;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;transform:translateX(-50%) translateY(-10px)}
+.nav-tabs.visible{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.nav-tabs button{padding:11px 30px;border-radius:18px;cursor:pointer;font-size:.84rem;font-weight:600;border:1.5px solid transparent;color:var(--sub);background:transparent;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative}
+.nav-tabs button:hover{color:var(--accent);background:rgba(123,158,248,.1);border-color:rgba(255,255,255,.4);box-shadow:inset 0 2px 4px rgba(255,255,255,.4),0 4px 16px rgba(123,158,248,.08)}
+.nav-tabs button.active{color:#fff;background:linear-gradient(135deg,#7B9EF8,#B89AFF,#FF8FAB);border-color:rgba(255,255,255,.3);box-shadow:0 10px 32px rgba(123,158,248,.28),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -2px 6px rgba(0,0,0,.06)}
 
-@keyframes bubble {
-  0% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-20px) scale(1.05); }
-  100% { transform: translateY(10px) scale(0.95); }
-}
+/* Sections */
+.section-block{margin-bottom:44px;animation:inflateIn .5s ease-out both}
+.section-block:nth-child(2){animation-delay:.1s}
+.section-block:nth-child(3){animation-delay:.2s}
+.card{background:rgba(255,255,255,.38);backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);border:1.5px solid rgba(255,255,255,.62);border-radius:var(--radius);padding:28px;box-shadow:0 16px 52px rgba(100,140,200,.1),0 4px 12px rgba(100,140,200,.04),inset 0 3px 0 rgba(255,255,255,.8),inset 0 -3px 10px rgba(100,140,200,.03);position:relative;overflow:hidden;animation:inflateIn .5s ease-out}
+.card::before{content:'';position:absolute;top:-100px;right:-100px;width:240px;height:240px;background:radial-gradient(circle,rgba(200,170,240,.08) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+.card::after{content:'';position:absolute;bottom:-80px;left:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(140,180,250,.06) 0%,transparent 65%);border-radius:50%;pointer-events:none}
 
-/* ===== 导航 ===== */
-nav {
-  position: sticky; top: 0; z-index: 100;
-  backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4);
-  background: rgba(255,255,255,0.5);
-  border-bottom: 1px solid rgba(255,255,255,0.6);
-  padding: 0 40px; height: 64px;
-  display: flex; align-items: center; justify-content: space-between;
-  box-shadow: 0 2px 20px rgba(120,160,220,0.08);
-}
-.nav-logo { font-size: 18px; font-weight: 700; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nav-links { display: flex; gap: 8px; }
-.nav-links a {
-  color: var(--text-muted); text-decoration: none; padding: 8px 16px;
-  border-radius: 12px; font-size: 14px; transition: all 0.3s;
-}
-.nav-links a:hover, .nav-links a.active { color: var(--text); background: rgba(255,255,255,0.5); }
+/* Submit */
+.submit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.submit-card{background:rgba(255,255,255,.38);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1.5px solid rgba(255,255,255,.6);border-radius:var(--radius);padding:24px;transition:all .4s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;transform:perspective(800px) rotateY(0deg);box-shadow:0 12px 40px rgba(100,140,200,.08),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 8px rgba(100,140,200,.02)}
+.submit-card::before{content:'';position:absolute;top:-60px;right:-60px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,255,255,.35) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+.submit-card:nth-child(1){border-top:none;border-image:none}
+.submit-card:nth-child(2){border-top:none;border-image:none}
+.submit-card:nth-child(3){border-top:none;border-image:none}
+.submit-card:hover{box-shadow:0 28px 72px rgba(100,140,200,.18),0 6px 16px rgba(100,140,200,.06);transform:perspective(800px) rotateY(-2deg) translateY(-10px) scale(1.03);background:rgba(255,255,255,.5)}
+.submit-card .sc-icon{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.05),inset 0 2px 4px rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.03)}
+.submit-card:nth-child(1) .sc-icon{background:linear-gradient(135deg,rgba(123,158,248,.22),rgba(176,140,248,.15))}
+.submit-card:nth-child(2) .sc-icon{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(52,211,153,.15))}
+.submit-card:nth-child(3) .sc-icon{background:linear-gradient(135deg,rgba(251,146,60,.22),rgba(251,191,36,.15))}
+.submit-card h3{font-size:.9rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.submit-card p{font-size:.78rem;color:var(--sub);line-height:1.7;margin-bottom:14px}
+.submit-card a{display:inline-block;padding:10px 22px;border-radius:16px;font-size:.78rem;font-weight:600;text-decoration:none;color:#fff;transition:all .3s;box-shadow:0 8px 24px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 4px rgba(0,0,0,.05)}
+.submit-card a:hover{opacity:.92;transform:translateY(-3px) scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35)}
+.submit-card .sub-link{display:block;margin-top:8px;font-size:.74rem;color:var(--accent);text-decoration:none;font-weight:500}
+.submit-card .sub-link:hover{text-decoration:underline}
+.channel-banner{margin-top:14px;padding:16px 20px;background:rgba(255,255,255,.3);backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.5);border-radius:var(--radius);text-align:center;box-shadow:0 6px 20px rgba(100,140,200,.05),inset 0 1px 0 rgba(255,255,255,.6)}
+.channel-banner p{font-size:.82rem;color:var(--sub);line-height:1.6}
+.channel-banner a{color:var(--accent);font-weight:600;text-decoration:none}
+.channel-banner a:hover{text-decoration:underline}
 
-/* ===== Hero ===== */
-.hero {
-  position: relative; z-index: 1;
-  text-align: center; padding: 100px 20px 60px;
-}
-.hero h1 {
-  font-size: clamp(36px, 6vw, 64px); font-weight: 800;
-  background: linear-gradient(135deg, #4A3F8A 0%, var(--primary) 40%, var(--accent) 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  line-height: 1.2; margin-bottom: 20px;
-}
-.hero .slogan {
-  font-size: clamp(16px, 2.5vw, 22px); color: var(--text-muted);
-  letter-spacing: 4px; margin-bottom: 40px;
-}
-.hero-cards {
-  display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
-  max-width: 900px; margin: 0 auto;
-}
-.hero-card {
-  flex: 1; min-width: 240px; max-width: 280px;
-  background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.7);
-  backdrop-filter: blur(24px) saturate(1.3); -webkit-backdrop-filter: blur(24px) saturate(1.3);
-  border-radius: var(--radius); padding: 32px 24px;
-  text-decoration: none; color: var(--text);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  cursor: pointer; position: relative; overflow: hidden;
-  box-shadow: 0 4px 24px rgba(120,160,220,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
-}
-.hero-card::before {
-  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-  background: conic-gradient(from 180deg, rgba(255,180,120,0.12), rgba(180,120,255,0.12), rgba(120,180,255,0.12), rgba(255,140,180,0.12), rgba(255,180,120,0.12));
-  opacity: 0; transition: opacity 0.5s; animation: cardShimmer 8s linear infinite;
-}
-@keyframes cardShimmer { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.hero-card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 16px 48px rgba(120,140,220,0.22), inset 0 1px 0 rgba(255,255,255,0.8); border-color: rgba(180,160,255,0.5); }
-.hero-card:hover::before { opacity: 1; }
-.hero-card .icon { font-size: 40px; margin-bottom: 16px; display: block; position: relative; z-index: 1;
-  width: 64px; height: 64px; line-height: 64px; text-align: center;
-  background: linear-gradient(135deg, rgba(255,180,120,0.25), rgba(180,140,255,0.2));
-  border-radius: 18px; border: 1px solid rgba(255,255,255,0.5);
-}
-.hero-card h3 { font-size: 18px; margin-bottom: 8px; position: relative; z-index: 1; }
-.hero-card p { font-size: 13px; color: var(--text-muted); position: relative; z-index: 1; }
+/* Calendar */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-header h2{font-size:1.2rem;font-weight:700;letter-spacing:-.5px}
+.cal-nav{display:flex;gap:4px}
+.cal-nav button{width:36px;height:36px;border-radius:14px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.26);backdrop-filter:blur(14px);color:var(--sub);font-size:.95rem;cursor:pointer;font-weight:600;transition:all .3s;box-shadow:0 4px 16px rgba(0,0,0,.04),inset 0 1px 2px rgba(255,255,255,.5),inset 0 -1px 4px rgba(0,0,0,.02)}
+.cal-nav button:hover{background:linear-gradient(135deg,#7B9EF8,#B08CF8);color:#fff;border-color:transparent;box-shadow:0 10px 28px rgba(123,158,248,.22),inset 0 1px 0 rgba(255,255,255,.3)}
+.cal-wrap{position:relative}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:rgba(180,200,230,.25);border:1.5px solid rgba(255,255,255,.45);border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 2px 8px rgba(100,140,200,.04)}
+.cal-path-svg,.cal-doodle-svg,.cal-edge-doodles{display:none}
+.day-name{text-align:center;font-size:.72rem;color:var(--muted);padding:10px 4px;font-weight:600;background:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px}
+.day-cell{min-height:96px;padding:6px;background:rgba(255,255,255,.58);border:none;border-radius:0;transition:all .25s;cursor:default;position:relative;overflow:visible}
+.day-cell:hover{background:rgba(255,255,255,.75);z-index:5;box-shadow:inset 0 0 0 1px rgba(123,158,248,.15)}
+.day-cell.today{background:rgba(123,158,248,.18)}
+.day-cell.today .num{color:var(--accent);font-weight:800}
+.day-cell.has-event{padding-bottom:12px}
+.day-cell .num{font-size:.95rem;font-weight:600;margin-bottom:2px;color:var(--text);line-height:1}
+.day-cell.other-month{background:rgba(255,255,255,.32)}
+.day-cell.other-month .num{color:var(--muted);opacity:.5}
+.day-cell .holiday{font-size:.6rem;color:var(--accent);font-weight:600;line-height:1.2;margin-top:1px}
+.day-cell .cell-icon{font-size:1rem;display:block;margin:1px 0}
+.day-cell .sticker{display:none}
 
-/* ===== 板块通用 ===== */
-.section {
-  position: relative; z-index: 1;
-  max-width: 1100px; margin: 0 auto;
-  padding: 80px 20px;
-}
-.section-title {
-  font-size: 32px; font-weight: 700; margin-bottom: 12px;
-  background: linear-gradient(135deg, #3D3580, var(--primary));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.section-desc { color: var(--text-muted); margin-bottom: 40px; font-size: 15px; }
+/* Tags */
+.tag{display:inline-block;font-size:.58rem;padding:3px 8px;border-radius:10px;margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border:none;animation:none;box-shadow:0 2px 6px rgba(0,0,0,.04),inset 0 1px 1px rgba(255,255,255,.5);background-image:none;cursor:default;letter-spacing:.2px;backdrop-filter:blur(6px)}
+.tag::before,.tag::after{display:none}
+.tag-activity{background:rgba(123,158,248,.25);color:#4A6CE0}
+.tag-promo{background:rgba(16,185,129,.2);color:#059669}
+.tag-content{background:rgba(167,139,250,.25);color:#7C5CD6}
+.tag-train{background:rgba(249,115,22,.2);color:#D97706}
+.tag-column{background:rgba(245,158,11,.2);color:#B45309}
+.tag-company{background:rgba(239,68,68,.2);color:#DC2626}
 
-/* ===== 运营日历 ===== */
-.calendar-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 24px;
-}
-.calendar-header h3 { font-size: 22px; }
-.calendar-nav { display: flex; gap: 8px; }
-.calendar-nav button {
-  background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.6);
-  color: var(--text); width: 36px; height: 36px; border-radius: 12px;
-  cursor: pointer; font-size: 16px; transition: all 0.3s;
-  backdrop-filter: blur(12px);
-}
-.calendar-nav button:hover { background: rgba(255,255,255,0.65); border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(120,160,220,0.12); }
+/* Legend */
+.legend{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;padding:12px 18px;background:rgba(255,255,255,.2);backdrop-filter:blur(20px);border:1.5px solid rgba(255,255,255,.4);border-radius:var(--radius);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.legend span{display:flex;align-items:center;gap:5px;font-size:.74rem;color:var(--sub);font-weight:500}
+.legend .dot{width:11px;height:11px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.12),inset 0 3px 4px rgba(255,255,255,.65),inset 0 -2px 4px rgba(0,0,0,.06);position:relative}
+.legend .dot::after{content:'';position:absolute;top:1px;left:2px;width:5px;height:4px;background:radial-gradient(ellipse,rgba(255,255,255,.8),transparent);border-radius:50%}
 
-.calendar-grid {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
-}
-.calendar-grid .weekday {
-  text-align: center; font-size: 12px; color: var(--text-muted);
-  padding: 8px 0; font-weight: 600;
-}
-.calendar-day {
-  aspect-ratio: 1; border-radius: 16px;
-  background: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.5);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-size: 14px; cursor: pointer; transition: all 0.3s; position: relative;
-  padding: 4px; backdrop-filter: blur(12px);
-  box-shadow: 0 2px 8px rgba(120,160,220,0.06);
-}
-.calendar-day:hover { border-color: var(--primary); background: rgba(255,255,255,0.55); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(120,160,220,0.12); }
-.calendar-day.today { border-color: var(--accent); background: linear-gradient(135deg, rgba(255,180,200,0.2), rgba(244,114,182,0.15)); box-shadow: 0 4px 16px rgba(244,114,182,0.15); }
-.calendar-day.holiday .day-num { color: var(--accent); }
-.calendar-day.has-event::after {
-  content: ''; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--primary); position: absolute; bottom: 6px;
-}
-.calendar-day.empty { background: transparent; cursor: default; }
-.day-num { font-weight: 600; }
-.day-holiday { font-size: 9px; color: var(--accent); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* Memo */
+.cal-memo{margin-top:16px;padding:18px 20px;border:1.5px solid rgba(255,255,255,.4);border-radius:var(--radius);background:rgba(255,255,255,.18);backdrop-filter:blur(20px);position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.cal-memo::before{content:'MEMO';position:absolute;top:-9px;left:14px;background:rgba(200,225,250,.9);padding:0 8px;font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:2px;border-radius:4px}
+.cal-bottom{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-top:4px}
+.cal-bottom h4{font-size:.76rem;font-weight:700;margin-bottom:4px;color:var(--text)}
+.cal-bottom li{font-size:.7rem;color:var(--sub);line-height:1.8;list-style:none;padding-left:12px;position:relative}
+.cal-bottom li::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:1px;background:var(--accent)}
+.cal-bottom p{font-size:.7rem;color:var(--sub);line-height:1.8}
 
-/* 日历事项面板 */
-.events-panel {
-  margin-top: 24px; background: rgba(255,255,255,0.4); border-radius: var(--radius);
-  border: 1px solid rgba(255,255,255,0.6); padding: 24px;
-  min-height: 120px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 4px 20px rgba(120,160,220,0.08);
-}
-.events-panel h4 { font-size: 16px; margin-bottom: 16px; }
-.event-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 16px; border-radius: 14px;
-  background: rgba(255,255,255,0.3); margin-bottom: 8px;
-  border-left: 3px solid var(--primary);
-  backdrop-filter: blur(8px); transition: all 0.3s;
-}
-.event-item:hover { background: rgba(255,255,255,0.45); transform: translateX(4px); }
-.event-item.type-activity { border-left-color: var(--accent); }
-.event-item.type-promo { border-left-color: #00CEC9; }
-.event-item.type-content { border-left-color: #FDCB6E; }
-.event-tag {
-  font-size: 11px; padding: 2px 8px; border-radius: 6px;
-  background: rgba(108,92,231,0.2); color: var(--secondary); white-space: nowrap;
-}
-.event-item.type-activity .event-tag { background: rgba(253,121,168,0.2); color: var(--accent); }
-.event-item.type-promo .event-tag { background: rgba(0,206,201,0.2); color: #00CEC9; }
-.event-item.type-content .event-tag { background: rgba(253,203,110,0.2); color: #FDCB6E; }
-.event-name { font-size: 14px; flex: 1; }
-.no-events { color: var(--text-muted); font-size: 14px; text-align: center; padding: 20px; }
+/* Cases */
+.case-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.case-card{background:rgba(255,255,255,.36);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-radius:var(--radius);overflow:hidden;border:1.5px solid rgba(255,255,255,.6);transition:all .4s cubic-bezier(.4,0,.2,1);cursor:pointer;box-shadow:0 12px 36px rgba(100,140,200,.08),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 6px rgba(100,140,200,.02);transform:perspective(600px) rotateY(0deg)}
+.case-card:hover{box-shadow:0 32px 80px rgba(100,140,200,.16),0 8px 20px rgba(100,140,200,.05);transform:perspective(600px) rotateY(-3deg) translateY(-12px) scale(1.04);background:rgba(255,255,255,.5)}
+.case-card .thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:2.4rem;position:relative}
+.case-card .thumb .thumb-doodles{display:none}
+.case-card .info{padding:14px 16px}
+.case-card .info h3{font-size:.86rem;margin-bottom:4px;font-weight:700}
+.case-card .info p{font-size:.74rem;color:var(--sub);line-height:1.6}
+.case-card .info .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.7rem;color:var(--muted)}
 
-/* ===== 历史案例 ===== */
-.case-filters {
-  display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
-}
-.case-filter {
-  padding: 8px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.5);
-  background: rgba(255,255,255,0.4); color: var(--text-muted); cursor: pointer;
-  font-size: 13px; transition: all 0.3s; backdrop-filter: blur(12px);
-}
-.case-filter:hover, .case-filter.active {
-  background: linear-gradient(135deg, rgba(160,120,255,0.85), rgba(120,160,255,0.85));
-  color: #fff; border-color: transparent; box-shadow: 0 4px 16px rgba(140,120,255,0.25);
-}
-.case-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
-}
-.case-card {
-  background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.6);
-  border-radius: var(--radius); padding: 24px;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  cursor: pointer; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 4px 20px rgba(120,160,220,0.08), inset 0 1px 0 rgba(255,255,255,0.5);
-}
-.case-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(120,160,220,0.18), inset 0 1px 0 rgba(255,255,255,0.7); border-color: rgba(180,160,255,0.4); }
-.case-card .case-type-tag {
-  display: inline-block; font-size: 11px; padding: 4px 12px;
-  border-radius: 10px; margin-bottom: 12px; font-weight: 500;
-}
-.case-card .case-type-tag.sys { background: linear-gradient(135deg, rgba(120,100,232,0.2), rgba(160,140,255,0.15)); color: var(--primary); }
-.case-card .case-type-tag.event { background: linear-gradient(135deg, rgba(255,120,170,0.2), rgba(255,160,200,0.15)); color: var(--accent); }
-.case-card .case-type-tag.column { background: linear-gradient(135deg, rgba(0,206,201,0.2), rgba(100,220,210,0.15)); color: #00B5AD; }
-.case-card h4 { font-size: 16px; margin-bottom: 8px; }
-.case-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-.case-card .case-meta { margin-top: 12px; font-size: 12px; color: var(--text-muted); display: flex; gap: 16px; }
+/* Sync button */
+.sync-btn{padding:8px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.26);backdrop-filter:blur(14px);color:var(--sub);font-size:.78rem;cursor:pointer;font-weight:600;transition:all .3s;box-shadow:0 4px 16px rgba(0,0,0,.04),inset 0 1px 2px rgba(255,255,255,.5);margin-left:8px}
+.sync-btn:hover{background:linear-gradient(135deg,#10B981,#34D399);color:#fff;border-color:transparent}
+/* Sync modal */
+.sync-overlay{display:none;position:fixed;inset:0;background:rgba(26,43,74,.25);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(16px)}
+.sync-overlay.show{display:flex}
+.sync-modal{background:rgba(255,255,255,.5);backdrop-filter:blur(40px);border:1.5px solid rgba(255,255,255,.65);border-radius:28px;max-width:600px;width:100%;padding:28px;position:relative;box-shadow:0 36px 90px rgba(100,140,200,.16);animation:inflateIn .4s ease-out}
+.sync-modal h3{font-size:1rem;font-weight:700;margin-bottom:6px}
+.sync-modal p{font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:12px}
+.sync-modal textarea{width:100%;height:200px;border:1.5px solid rgba(255,255,255,.5);border-radius:16px;padding:14px;font-size:.78rem;font-family:inherit;background:rgba(255,255,255,.4);color:var(--text);resize:vertical;outline:none}
+.sync-modal textarea:focus{border-color:var(--accent)}
+.sync-modal textarea::placeholder{color:var(--muted)}
+.sync-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+.sync-actions button{padding:10px 22px;border-radius:14px;border:none;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .3s}
+.sync-actions .btn-cancel{background:rgba(255,255,255,.3);color:var(--sub)}
+.sync-actions .btn-confirm{background:linear-gradient(135deg,#7B9EF8,#B89AFF);color:#fff;box-shadow:0 8px 24px rgba(123,158,248,.25)}
+.sync-actions .btn-confirm:hover{box-shadow:0 12px 32px rgba(123,158,248,.35)}
+.sync-actions .btn-clear{background:rgba(239,68,68,.15);color:#EF4444}
+.sync-msg{font-size:.76rem;margin-top:10px;padding:8px 12px;border-radius:10px;display:none}
+.sync-msg.success{display:block;background:rgba(16,185,129,.12);color:#059669}
+.sync-msg.error{display:block;background:rgba(239,68,68,.1);color:#DC2626}
 
-/* ===== Footer ===== */
-footer {
-  position: relative; z-index: 1;
-  text-align: center; padding: 40px 20px;
-  border-top: 1px solid rgba(255,255,255,0.4);
-  color: var(--text-muted); font-size: 13px;
-}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,43,74,.25);z-index:100;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.modal-overlay.show{display:flex}
+.modal{background:rgba(255,255,255,.5);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1.5px solid rgba(255,255,255,.65);border-radius:28px;max-width:520px;width:100%;padding:28px;position:relative;max-height:80vh;overflow-y:auto;box-shadow:0 36px 90px rgba(100,140,200,.16),0 8px 20px rgba(100,140,200,.06),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 10px rgba(100,140,200,.03);animation:inflateIn .4s ease-out}
+.modal .close-btn{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:14px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.38);color:var(--sub);font-size:.85rem;cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,0,0,.04),inset 0 1px 0 rgba(255,255,255,.6)}
+.modal .close-btn:hover{background:linear-gradient(135deg,#EF4444,#F472B6);color:#fff;border-color:transparent}
+.modal h2{font-size:1.05rem;margin-bottom:8px;font-weight:700}
+.modal .modal-tag{margin-bottom:10px}
+.modal p{color:var(--sub);line-height:1.8;font-size:.84rem}
 
-/* ===== 响应式 ===== */
-@media (max-width: 768px) {
-  nav { padding: 0 16px; }
-  .hero { padding: 60px 16px 40px; }
-  .hero-cards { flex-direction: column; align-items: center; }
-  .hero-card { max-width: 100%; }
-  .calendar-grid .weekday, .calendar-day { font-size: 12px; }
-  .case-grid { grid-template-columns: 1fr; }
+/* Extra 3D spheres */
+.orb-7{position:fixed;width:26px;height:26px;top:78%;right:22%;border-radius:50%;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.92),rgba(215,195,240,.35) 45%,transparent 100%);box-shadow:0 4px 14px rgba(180,160,220,.1),inset 0 3px 6px rgba(255,255,255,.55),inset 0 -3px 6px rgba(180,160,220,.05);pointer-events:none;z-index:0;animation:sphere3d 7s ease-in-out infinite 1s}
+.orb-8{position:fixed;width:48px;height:48px;top:15%;left:42%;border-radius:50%;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.9),rgba(240,195,165,.3) 45%,transparent 100%);box-shadow:0 6px 22px rgba(220,180,140,.08),inset 0 5px 10px rgba(255,255,255,.5),inset 0 -5px 10px rgba(220,180,140,.04);pointer-events:none;z-index:0;animation:sphere3d 14s ease-in-out infinite 5s}
+/* Third ribbon - mid section */
+.ribbon-deco3{position:fixed;top:38%;left:-6%;width:115%;height:100px;pointer-events:none;z-index:0;opacity:.35;animation:ribbonWave 25s ease-in-out infinite 3s;transform-origin:center}
+.ribbon-deco3::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(255,214,107,.3),rgba(126,221,194,.28) 35%,rgba(255,143,171,.28) 65%,rgba(126,182,255,.25));border-radius:50% 50% 50% 50%/45% 55% 45% 55%;filter:blur(0.5px);box-shadow:0 8px 28px rgba(160,180,200,.06),inset 0 3px 8px rgba(255,255,255,.35)}
+.ribbon-deco3::after{content:'';position:absolute;top:8px;left:4%;width:92%;height:48%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4) 25%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.4) 75%,transparent);border-radius:50% 50% 50% 50%/45% 55% 45% 55%;filter:blur(1.5px)}
+
+@media(max-width:640px){
+  .day-cell{min-height:44px;padding:3px}
+  .day-cell .tag,.day-cell .cell-icon,.day-cell .holiday{display:none}
+  .case-grid{grid-template-columns:1fr 1fr}
+  .cal-bottom{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb-4"></div>
+<div class="orb-5"></div>
+<div class="orb-6"></div>
+<div class="orb-7"></div>
+<div class="orb-8"></div>
+<div class="ribbon-deco"></div>
+<div class="ribbon-deco2"></div>
+<div class="ribbon-deco3"></div>
+<div class="page">
 
-<div class="bg-orbs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="top-banner">
+  欢迎来到运营需求指引中心！运营及设计排期较满，请提前3周提需求哦~
+</div>
 
-<nav>
-  <div class="nav-logo">🚀 运营中心</div>
-  <div class="nav-links">
-    <a href="#home" class="active">首页</a>
-    <a href="#calendar">运营日历</a>
-    <a href="#cases">历史案例</a>
+<div class="title-block">
+  <div class="title-letters">
+    <span>D</span><span>I</span><span>C</span><span>运</span><span>营</span><span>需</span><span>求</span><span>流</span><span>程</span><span>指</span><span>引</span>
   </div>
+  <p class="slogan">让你的产品，被更多人看见</p>
+</div>
+
+<nav class="nav-tabs">
+  <button onclick="scrollToSection('sec-submit')">需求提报</button>
+  <button onclick="scrollToSection('sec-calendar')">运营日历</button>
+  <button onclick="scrollToSection('sec-cases')">历史案例</button>
 </nav>
 
-<!-- Hero -->
-<section class="hero" id="home">
-  <h1>运营需求指引</h1>
-  <p class="slogan">让你的产品，被更多人看见</p>
-  <div class="hero-cards">
-    <a class="hero-card" id="card-submit" onclick="window.open('https://example.feishu.cn/base/xxx','_blank')">
-      <span class="icon">📋</span>
-      <h3>需求提报</h3>
-      <p>点击跳转飞书多维表，提交你的运营需求</p>
-    </a>
-    <a class="hero-card" onclick="document.getElementById('calendar').scrollIntoView({behavior:'smooth'})">
-      <span class="icon">📅</span>
-      <h3>运营日历</h3>
-      <p>查看运营排期、节日节点与每日事项</p>
-    </a>
-    <a class="hero-card" onclick="document.getElementById('cases').scrollIntoView({behavior:'smooth'})">
-      <span class="icon">🏆</span>
-      <h3>历史案例</h3>
-      <p>浏览过往推广案例，获取灵感参考</p>
-    </a>
-  </div>
-</section>
-
-<!-- 运营日历 -->
-<section class="section" id="calendar">
-  <div class="section-title">运营日历</div>
-  <div class="section-desc">掌握运营节奏，不错过每一个关键节点</div>
-  <div class="calendar-header">
-    <h3 id="calendarTitle"></h3>
-    <div class="calendar-nav">
-      <button onclick="changeMonth(-1)">‹</button>
-      <button onclick="changeMonth(0)">今</button>
-      <button onclick="changeMonth(1)">›</button>
+<section id="sec-submit" class="section-block">
+  <div class="card">
+    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:4px;letter-spacing:-.3px">需求提报</h2>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px">选择对应栏目，按指引提交你的运营需求</p>
+    <div class="submit-grid">
+      <div class="submit-card">
+        <div class="sc-icon">🚀</div>
+        <h3>功能推广 / 活动策划</h3>
+        <p>有新功能要推广？或者想策划一场活动？点击下方链接提交需求表单，我们会尽快跟进～</p>
+        <a href="https://xiaopeng.feishu.cn/share/base/form/shrcnMxFQ5Z3H4T2cmEZQeg85Eg" target="_blank" style="background:linear-gradient(135deg,#6B8EF0,#9B8CF8)">提交需求 →</a>
+      </div>
+      <div class="submit-card">
+        <div class="sc-icon">🎙️</div>
+        <h3>AIFUN享栏目</h3>
+        <p>想参与 AIFUN享栏目？先点击下方链接报名，审批通过后再提交信息，会有专人帮你做海报哦～</p>
+        <a href="https://xiaopeng.feishu.cn/base/Rf1tbi2xCaISXEsv9DjczESknff?table=tblmYuFLRvuotIjP&view=vewKTQAguU" target="_blank" style="background:linear-gradient(135deg,#10B981,#34D399)">栏目报名 →</a>
+        <a class="sub-link" href="https://xiaopeng.feishu.cn/share/base/form/shrcnvyOsbW5PxYortxKrNpVYjh" target="_blank">审批通过？点此提交信息 →</a>
+      </div>
+      <div class="submit-card">
+        <div class="sc-icon">📰</div>
+        <h3>AI便利站栏目</h3>
+        <p>想在 AI便利站发布推广文？请参考往期内容格式直接撰写，点击下方查看往期范例～</p>
+        <a href="https://xiaopeng.feishu.cn/wiki/QSXEw1wVCijLQYk8RkCcv7bmnZe" target="_blank" style="background:linear-gradient(135deg,#FB923C,#FBBF24)">查看范例 →</a>
+      </div>
+    </div>
+    <div class="channel-banner">
+      <p>想让更多人看到？查看 <a href="https://xiaopeng.feishu.cn/docx/P8NodhOe2oL6GsxeoGhcoBY0nud" target="_blank">宣发渠道表</a>，按目标人群选取垂直精准推送渠道</p>
     </div>
   </div>
-  <div class="calendar-grid" id="calendarGrid"></div>
-  <div class="events-panel">
-    <h4 id="eventsTitle">选择日期查看事项</h4>
-    <div id="eventsList"><div class="no-events">点击日历中的日期查看当天运营事项</div></div>
+</section>
+
+<section id="sec-calendar" class="section-block">
+  <div class="card">
+    <div class="cal-header">
+      <h2 id="cal-title"></h2>
+      <div class="cal-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <button onclick="goToday()">●</button>
+        <button onclick="changeMonth(1)">›</button>
+        <button class="sync-btn" onclick="openSyncModal()"></button>
+      </div>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>活动</span>
+      <span><span class="dot" style="background:var(--green)"></span>功能推广</span>
+      <span><span class="dot" style="background:var(--blue)"></span>培训分享</span>
+      <span><span class="dot" style="background:var(--amber)"></span>栏目</span>
+      <span><span class="dot" style="background:var(--red)"></span>公司节点</span>
+    </div>
+    <div class="cal-memo">
+      <div class="cal-bottom">
+        <div><h4>节日热点</h4><ul id="cal-months"></ul></div>
+        <div><h4>运营事项</h4><ul id="cal-weeks"></ul></div>
+        <div><h4>运营提示</h4><p id="cal-tips"></p></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- 历史案例 -->
-<section class="section" id="cases">
-  <div class="section-title">历史案例</div>
-  <div class="section-desc">从过往经验中汲取灵感，让每次推广更有效</div>
-  <div class="case-filters">
-    <button class="case-filter active" onclick="filterCases('all', this)">全部</button>
-    <button class="case-filter" onclick="filterCases('sys', this)">系统功能</button>
-    <button class="case-filter" onclick="filterCases('event', this)">活动策划</button>
-    <button class="case-filter" onclick="filterCases('column', this)">栏目</button>
-  </div>
-  <div class="case-grid" id="caseGrid"></div>
+<section id="sec-cases" class="section-block">
+  <div class="case-grid" id="case-grid"></div>
 </section>
 
-<footer>© 2026 运营中心 · 让你的产品，被更多人看见</footer>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <h2 id="modal-title"></h2>
+    <div id="modal-tag" class="modal-tag"></div>
+    <p id="modal-desc"></p>
+  </div>
+</div>
+
+<div class="sync-overlay" id="sync-overlay" onclick="if(event.target===this)closeSyncModal()">
+  <div class="sync-modal">
+    <button class="close-btn" onclick="closeSyncModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:14px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.38);color:var(--sub);font-size:.85rem;cursor:pointer">✕</button>
+    <h3>📋 同步运营事件</h3>
+    <p style="margin-bottom:8px">方式一：上传 Excel 文件（.xlsx/.xls/.csv），自动识别日期、事件名称、类型列</p>
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+      <label style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:14px;background:linear-gradient(135deg,#10B981,#34D399);color:#fff;font-size:.82rem;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(16,185,129,.25);transition:all .3s">
+        📂 选择文件
+        <input type="file" id="sync-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileUpload(this)">
+      </label>
+      <span id="sync-file-name" style="font-size:.76rem;color:var(--sub)">未选择文件</span>
+    </div>
+    <p style="margin-bottom:8px">方式二：粘贴飞书多维表数据（选中表格 → Ctrl+C → 粘贴到下方）</p>
+    <textarea id="sync-input" placeholder="直接粘贴飞书表格数据，格式示例：&#10;2026-04-03	清明节活动	活动&#10;2026-04-05	新功能宣发	功能推广&#10;&#10;支持 Tab 分隔（飞书复制）或逗号分隔"></textarea>
+    <div id="sync-msg" class="sync-msg"></div>
+    <div class="sync-actions" style="flex-wrap:wrap">
+      <button class="btn-clear" onclick="resetSyncData()">🔄 复位</button>
+      <span style="flex:1"></span>
+      <button class="btn-cancel" onclick="closeSyncModal()">取消</button>
+      <button class="btn-confirm" onclick="applySyncData()" style="background:linear-gradient(135deg,#7B9EF8,#B89AFF)">➕ 逐行新增</button>
+      <button class="btn-confirm" onclick="replaceAllEvents()" style="background:linear-gradient(135deg,#F97316,#FBBF24)">📋 导表覆盖</button>
+    </div>
+  </div>
+</div>
 
 <script>
-// ===== 节日数据 =====
-const holidays = {
-  '1-1': '元旦', '2-14': '情人节', '3-8': '妇女节', '3-12': '植树节',
-  '4-1': '愚人节', '5-1': '劳动节', '5-4': '青年节', '6-1': '儿童节',
-  '6-18': '618', '7-1': '建党节', '8-1': '建军节', '9-10': '教师节',
-  '10-1': '国庆节', '10-2': '国庆节', '10-3': '国庆节',
-  '10-31': '万圣节', '11-11': '双十一', '12-12': '双十二',
-  '12-24': '平安夜', '12-25': '圣诞节'
+function scrollToSection(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.nav-tabs button').forEach(function(b){b.classList.remove('active')});
+  event.target.classList.add('active');
+}
+
+let calYear,calMonth;const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
+
+const holidays={
+  '1-1':{n:'元旦',e:'🎊'},'2-14':{n:'情人节',e:'💕'},'3-8':{n:'妇女节',e:'🌹'},
+  '3-12':{n:'植树节',e:'🌳'},'4-5':{n:'清明节',e:'🍃'},'5-1':{n:'劳动节',e:'✊'},
+  '5-4':{n:'青年节',e:'🔥'},'6-1':{n:'儿童节',e:'🎈'},'6-18':{n:'618',e:'🛒'},
+  '7-1':{n:'建党节',e:'🎗️'},'8-1':{n:'建军节',e:'⭐'},'9-10':{n:'教师节',e:'🍎'},
+  '10-1':{n:'国庆节',e:'🇨🇳'},'10-31':{n:'万圣节',e:'🎃'},'11-11':{n:'双十一',e:'🛍️'},
+  '12-12':{n:'双十二',e:'🎁'},'12-24':{n:'平安夜',e:'🎄'},'12-25':{n:'圣诞节',e:'🎅'}
 };
 
-// ===== 运营事项数据 =====
-const events = {
-  '2026-3-25': [
-    { name: 'IT服务日', type: 'activity', tag: '活动' },
-    { name: '灵犀全员推广', type: 'promo', tag: '功能推广' }
-  ],
-  '2026-3-26': [
-    { name: '新功能上线宣传', type: 'promo', tag: '功能推广' }
-  ],
-  '2026-3-28': [
-    { name: '月度运营复盘', type: 'content', tag: '内容运营' }
-  ],
-  '2026-4-1': [
-    { name: '愚人节趣味活动', type: 'activity', tag: '活动' }
-  ],
-  '2026-4-10': [
-    { name: 'IT服务日', type: 'activity', tag: '活动' },
-    { name: '系统升级通知推送', type: 'promo', tag: '功能推广' }
-  ],
-  '2026-5-1': [
-    { name: '劳动节专题活动', type: 'activity', tag: '活动' }
-  ],
-  '2026-11-11': [
-    { name: '双十一运营专场', type: 'activity', tag: '活动' }
-  ]
+// 内联数据作为 fallback（file:// 协议下 fetch 会被 CORS 阻止）
+var _inlineEvents=[{"date":"2026-01-01","name":"鹏爱计划","type":"活动"},{"date":"2026-01-05","name":"PPI海外配置管理功能宣发","type":"功能推广"},{"date":"2026-01-07","name":"DIC年会第一弹活动宣发","type":"功能推广"},{"date":"2026-01-08","name":"IRON年度报告","type":"活动"},{"date":"2026-01-09","name":"亚马逊AIcoding培训","type":"培训分享"},{"date":"2026-01-12","name":"Apple Day活动预热宣发","type":"活动"},{"date":"2026-01-13","name":"IRON年度报告二次宣发","type":"活动"},{"date":"2026-01-14","name":"AI便利站-第13期-浩瀚","type":"栏目"},{"date":"2026-01-15","name":"Apple Day","type":"活动"},{"date":"2026-01-16","name":"PMO工时填写和效能评审宣发","type":"功能推广"},{"date":"2026-01-19","name":"IT服务日宣发","type":"活动"},{"date":"2026-01-20","name":"新春礼盒","type":"活动"},{"date":"2026-01-20","name":"IT服务日","type":"活动"},{"date":"2026-01-23","name":"亚马逊AIcoding培训","type":"培训分享"},{"date":"2026-01-26","name":"数据地图彩蛋活动","type":"活动"},{"date":"2026-01-27","name":"年会马上签","type":"活动"},{"date":"2026-01-27","name":"公司年会","type":"公司节点"},{"date":"2026-01-28","name":"XPD流程意见反馈模块","type":"功能推广"},{"date":"2026-01-29","name":"DIC年会","type":"公司节点"},{"date":"2026-02-03","name":"「IRON」试验车辆查询功能宣发","type":"功能推广"},{"date":"2026-02-04","name":"新春内购车","type":"活动"},{"date":"2026-02-05","name":"培训agent宣发","type":"活动"},{"date":"2026-02-06","name":"行政年货节","type":"公司节点"},{"date":"2026-02-07","name":"浩克平台2025年度总结","type":"活动"},{"date":"2026-02-07","name":"AI超充站-IRON来科普-AI Infra","type":"栏目"},{"date":"2026-02-09","name":"应用生成agent宣发","type":"功能推广"},{"date":"2026-02-09","name":"会议室平板","type":"功能推广"},{"date":"2026-02-10","name":"IRON开票助手功能宣发","type":"功能推广"},{"date":"2026-02-12","name":"车型安全测评分析系统宣发","type":"功能推广"},{"date":"2026-02-28","name":"视频投屏小贴士","type":"功能推广"},{"date":"2026-03-03","name":"OTS-SRE Agent","type":"功能推广"},{"date":"2026-03-04","name":"灵犀-DIC宣发","type":"功能推广"},{"date":"2026-03-05","name":"灵犀-DIC培训","type":"培训分享"},{"date":"2026-03-05","name":"AI应用平台-水印标注","type":"功能推广"},{"date":"2026-03-11","name":"AI超充站-IRON来科普-VLA","type":"栏目"},{"date":"2026-03-11","name":"灵犀-全员宣发","type":"功能推广"},{"date":"2026-03-12","name":"灵犀-全员培训","type":"培训分享"},{"date":"2026-03-19","name":"VisionX全员宣发","type":"功能推广"},{"date":"2026-03-23","name":"IT服务日第二期宣发","type":"活动"},{"date":"2026-03-24","name":"IT服务日第二期","type":"活动"},{"date":"2026-03-25","name":"PPI上新通知","type":"功能推广"},{"date":"2026-03-26","name":"AI便利站-第14期-灵犀","type":"栏目"},{"date":"2026-03-26","name":"AIFUN-OpenDeepCrew","type":"培训分享"},{"date":"2026-03-31","name":"IRON-会议室功能3合1","type":"功能推广"},{"date":"2026-04-07","name":"AI超充站-IRON来科普-skill","type":"栏目"},{"date":"2026-04-08","name":"IRON-AI生图（营销）","type":"功能推广"},{"date":"2026-04-09","name":"AIFUN-产品AI提效","type":"培训分享"},{"date":"2026-04-14","name":"IRON-分析报告","type":"功能推广"},{"date":"2026-04-16","name":"AIFUN-PerfMatrix","type":"培训分享"},{"date":"2026-04-22","name":"灵犀-劳动节颁奖","type":"活动"},{"date":"2026-04-23","name":"AIFUN-ClaudeCode+glm5","type":"培训分享"}];
+let opsEvents=_inlineEvents.slice();
+let opsEventMap={};
+const typeTagClass={'活动':'tag-activity','功能推广':'tag-promo','培训分享':'tag-train','栏目':'tag-column','公司节点':'tag-company'};
+
+function buildEventMap(){
+  opsEventMap={};
+  opsEvents.forEach(e=>{if(!opsEventMap[e.date])opsEventMap[e.date]=[];opsEventMap[e.date].push(e)});
+}
+
+const monthTips={
+  0:'新年新气象！制定年度运营计划，抓住元旦和春节营销节点。',
+  1:'春节返工季，关注员工回归和新年目标启动。',
+  2:'春季推广黄金期，妇女节、植树节等节点可策划主题活动。',
+  3:'Q2开局，清明踏青季，适合轻量级互动活动。',
+  4:'劳动节+青年节双节点，五月是上半年推广冲刺期。',
+  5:'618大促+儿童节，电商和活动运营高峰期。',
+  6:'年中复盘，下半年规划启动，建党节主题活动。',
+  7:'建军节+暑期，适合团建和内部文化活动。',
+  8:'开学季+教师节，知识分享和培训推广好时机。',
+  9:'国庆黄金周+万圣节，全年最大营销节点之一。',
+  10:'双十一全民狂欢，运营冲刺月！',
+  11:'双十二+圣诞+年终总结，收官之月全力冲刺。'
 };
 
-// ===== 历史案例数据 =====
-const cases = [
-  { type: 'sys', title: '灵犀智能助手全员推广', desc: '通过全员邮件+飞书群推送，配合操作指引视频，实现灵犀助手在全公司范围内的快速推广，首周活跃用户突破2000人。', date: '2026-02', result: '首周DAU 2000+' },
-  { type: 'sys', title: 'OA系统新版本上线宣传', desc: '制作功能对比图和操作手册，通过分批培训+线上答疑的方式完成新版OA系统的平稳过渡。', date: '2026-01', result: '迁移完成率98%' },
-  { type: 'event', title: 'IT服务日品牌活动', desc: '每月固定IT服务日，设置现场答疑、设备检测、效率工具分享等环节，打造IT部门服务品牌。', date: '2026-03', result: '满意度96%' },
-  { type: 'event', title: '黑客马拉松创新大赛', desc: '组织跨部门技术创新比赛，48小时内产出创新原型，优秀项目获得孵化资源支持。', date: '2025-12', result: '参赛32支队伍' },
-  { type: 'column', title: '「效率加速器」系列专栏', desc: '每周推送一期效率工具使用技巧，涵盖快捷键、自动化脚本、AI辅助等主题，持续提升员工数字化能力。', date: '2026-01', result: '平均阅读量800+' },
-  { type: 'column', title: '「技术前沿」月刊', desc: '每月汇编行业技术趋势、内部技术分享精华，以图文并茂的形式传递技术价值。', date: '2025-11', result: '订阅人数1200+' },
-  { type: 'sys', title: '权限管理系统优化推广', desc: '简化权限申请流程，新增自助查询功能，通过对比视频展示优化前后差异，推动全员使用新流程。', date: '2025-10', result: '工单量降低40%' },
-  { type: 'event', title: '年度安全意识宣传周', desc: '通过趣味问答、钓鱼邮件模拟、安全知识竞赛等形式，提升全员信息安全意识。', date: '2025-09', result: '参与率85%' }
+function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++}if(calMonth<0){calMonth=11;calYear--}renderCalendar()}
+function goToday(){calYear=now.getFullYear();calMonth=now.getMonth();renderCalendar()}
+
+function renderCalendar(){
+  const grid=document.getElementById('cal-grid'),title=document.getElementById('cal-title');
+  title.textContent=calYear+'年 '+(calMonth+1)+'月';
+  const firstDay=new Date(calYear,calMonth,1).getDay(),daysInMonth=new Date(calYear,calMonth+1,0).getDate(),prevDays=new Date(calYear,calMonth,0).getDate();
+  const dayNames=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  let html=dayNames.map(d=>'<div class="day-name">'+d+'</div>').join('');
+
+  for(let i=firstDay-1;i>=0;i--)html+='<div class="day-cell other-month"><div class="num">'+(prevDays-i)+'</div></div>';
+
+  const todayStr=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate();
+  const borderColors={'活动':'var(--accent)','功能推广':'var(--green)','培训分享':'var(--blue)','栏目':'var(--amber)','公司节点':'var(--red)'};
+
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=(calYear+'-'+calMonth+'-'+d)===todayStr;
+    const hKey=(calMonth+1)+'-'+d;
+    const holiday=holidays[hKey]||null;
+    const dateStr=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const dayEvents=opsEventMap[dateStr]||[];
+    const hasEvent=dayEvents.length>0;
+
+    let inner='<div class="num">'+d+'</div>';
+    if(holiday)inner+='<span class="cell-icon">'+holiday.e+'</span><div class="holiday">'+holiday.n+'</div>';
+    dayEvents.forEach(function(ev){
+      var cls=typeTagClass[ev.type]||'tag-content';
+      inner+='<span class="tag '+cls+'" title="'+ev.name+'">'+ev.name+'</span>';
+    });
+
+    let cellStyle='';
+    if(hasEvent){cellStyle=' style="border-color:'+borderColors[dayEvents[0].type]+'"'}
+    else if(holiday){cellStyle=' style="border-color:var(--accent);border-style:dashed"'}
+
+    html+='<div class="day-cell'+(isToday?' today':'')+(hasEvent?' has-event':'')+'"'+cellStyle+'>'+inner+'</div>';
+  }
+
+  const total=firstDay+daysInMonth,rem=(7-total%7)%7;
+  for(let i=1;i<=rem;i++)html+='<div class="day-cell other-month"><div class="num">'+i+'</div></div>';
+  grid.innerHTML=html;
+
+  document.getElementById('cal-tips').textContent=monthTips[calMonth]||'';
+  const mList=document.getElementById('cal-months');
+  const wList=document.getElementById('cal-weeks');
+  const monthHolidays=Object.entries(holidays).filter(function(kv){return parseInt(kv[0].split('-')[0])===calMonth+1});
+  mList.innerHTML=monthHolidays.length?monthHolidays.map(function(kv){return '<li>'+kv[1].e+' '+kv[1].n+'</li>'}).join(''):'<li>本月无重大节日</li>';
+
+  const prefix=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-';
+  const monthOps=opsEvents.filter(function(e){return e.date.startsWith(prefix)});
+  if(monthOps.length){
+    const grouped={};
+    monthOps.forEach(function(e){if(!grouped[e.type])grouped[e.type]=0;grouped[e.type]++});
+    wList.innerHTML=Object.entries(grouped).map(function(tc){return '<li>'+tc[0]+'：'+tc[1]+' 项</li>'}).join('')+'<li>共 '+monthOps.length+' 项运营事件</li>';
+  }else{
+    wList.innerHTML='<li>本月暂无运营事项</li>';
+  }
+}
+
+const cases=[
+  {title:'AI编程平台(灵犀)推广',type:'system',cat:'系统功能',color:'#1E3A5F',icon:'',img:'https://i.postimg.cc/XNGGQDHg/20260311_103731.jpg',desc:'面向全公司推广AI编程平台(灵犀)，覆盖研发、产品、运营等多个部门，通过飞书群推送、线下培训、使用激励等方式，实现DIC全员覆盖率 100%。',date:'2026-03'},
+  {title:'IRON X 司庆家年华活动',type:'event',cat:'活动策划',color:'#4A3728',icon:'🎪',img:'https://i.postimg.cc/7Ym63fpb/da-ka-huo-dong-jiao-hu.png',desc:'在IRON联合线下进行交互游戏，提升活动体验与科技感，打造沉浸式互动体验，增强员工参与感和品牌认知。',date:'2025-11'},
+  {title:'VisionX设计平台推广',type:'system',cat:'系统功能',color:'#1A4D3E',icon:'',img:'https://i.postimg.cc/WtcPn4Wd/20260319_183657.jpg',desc:'VisionX设计平台全面上线推广，通过飞书消息+邮件双通道触达，配合操作指引视频、图文教程，助力设计团队高效协作。',date:'2026-03'},
+  {title:'IRON来科普栏目',type:'column',cat:'栏目',color:'#1E3A5F',icon:'🧠',img:'https://i.postimg.cc/Y2NBFZTZ/20260326-142701.jpg',desc:'对AI名称的科普，用大白话来解释，让每个人都能轻松理解AI术语和概念，降低技术门槛。',date:'2026-02'},
+  {title:'信息安全活动',type:'event',cat:'活动策划',color:'#3B2D5F',icon:'🔒',img:'https://i.postimg.cc/6Q6fH2Qz/20251229-171434.jpg',desc:'宣传物料及活动周边制作，通过线上线下联动方式提升全员信息安全意识，营造安全文化氛围。',date:'2025-12'},
 ];
 
-// ===== 日历逻辑 =====
-let currentDate = new Date();
-let currentYear = currentDate.getFullYear();
-let currentMonth = currentDate.getMonth();
-
-function changeMonth(delta) {
-  if (delta === 0) {
-    currentYear = new Date().getFullYear();
-    currentMonth = new Date().getMonth();
-  } else {
-    currentMonth += delta;
-    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-  }
-  renderCalendar();
+function renderCases(){
+  const grid=document.getElementById('case-grid');
+  grid.innerHTML=cases.map(function(c,i){
+    return '<div class="case-card" onclick="openModal('+i+')">'+
+      '<div class="thumb" style="background:'+c.color+'">'+
+        (c.img?'<img src="'+c.img+'" style="width:100%;height:100%;object-fit:cover" alt="'+c.title+'">':'<span style="font-size:2.8rem;filter:grayscale(.1)">'+c.icon+'</span>')+
+      '</div>'+
+      '<div class="info">'+
+        '<h3>'+c.title+'</h3>'+
+        '<p>'+c.desc.slice(0,50)+'...</p>'+
+        '<div class="meta">'+
+          '<span class="tag '+(c.type==='event'?'tag-activity':c.type==='system'?'tag-promo':'tag-content')+'">'+c.cat+'</span>'+
+          '<span>'+c.date+'</span>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
 }
 
-function renderCalendar() {
-  const months = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
-  document.getElementById('calendarTitle').textContent = `${currentYear}年 ${months[currentMonth]}`;
+function openModal(idx){
+  var c=cases[idx];
+  document.getElementById('modal-title').textContent=c.icon+' '+c.title;
+  document.getElementById('modal-tag').innerHTML='<span class="tag '+(c.type==='event'?'tag-activity':c.type==='system'?'tag-promo':'tag-content')+'">'+c.cat+'</span> · '+c.date;
+  document.getElementById('modal-desc').textContent=c.desc;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
 
-  const grid = document.getElementById('calendarGrid');
-  const weekdays = ['日','一','二','三','四','五','六'];
-  let html = weekdays.map(d => `<div class="weekday">${d}</div>`).join('');
-
-  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const today = new Date();
-
-  for (let i = 0; i < firstDay; i++) html += '<div class="calendar-day empty"></div>';
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const key = `${currentMonth + 1}-${d}`;
-    const eventKey = `${currentYear}-${currentMonth + 1}-${d}`;
-    const isToday = d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
-    const holiday = holidays[key];
-    const hasEvent = events[eventKey];
-
-    let cls = 'calendar-day';
-    if (isToday) cls += ' today';
-    if (holiday) cls += ' holiday';
-    if (hasEvent) cls += ' has-event';
-
-    html += `<div class="${cls}" onclick="selectDay(${d})">
-      <span class="day-num">${d}</span>
-      ${holiday ? `<span class="day-holiday">${holiday}</span>` : ''}
-    </div>`;
-  }
-  grid.innerHTML = html;
+function mergeEvents(base,extra){
+  var set={};
+  base.forEach(function(e){set[e.date+'|'+e.name]=1});
+  extra.forEach(function(e){if(!set[e.date+'|'+e.name]){base.push(e);set[e.date+'|'+e.name]=1}});
+  base.sort(function(a,b){return a.date.localeCompare(b.date)});
+  return base;
 }
 
-function selectDay(day) {
-  const eventKey = `${currentYear}-${currentMonth + 1}-${day}`;
-  const dateStr = `${currentYear}年${currentMonth + 1}月${day}日`;
-  const holidayKey = `${currentMonth + 1}-${day}`;
-
-  document.getElementById('eventsTitle').textContent = dateStr + (holidays[holidayKey] ? ` · ${holidays[holidayKey]}` : '');
-
-  const dayEvents = events[eventKey];
-  const list = document.getElementById('eventsList');
-
-  if (!dayEvents) {
-    list.innerHTML = '<div class="no-events">当天暂无运营事项安排</div>';
-    return;
-  }
-
-  list.innerHTML = dayEvents.map(e =>
-    `<div class="event-item type-${e.type}">
-      <span class="event-tag">${e.tag}</span>
-      <span class="event-name">${e.name}</span>
-    </div>`
-  ).join('');
-}
-
-// ===== 历史案例逻辑 =====
-function renderCases(filter) {
-  const filtered = filter === 'all' ? cases : cases.filter(c => c.type === filter);
-  const typeMap = { sys: '系统功能', event: '活动策划', column: '栏目' };
-
-  document.getElementById('caseGrid').innerHTML = filtered.map(c =>
-    `<div class="case-card">
-      <span class="case-type-tag ${c.type}">${typeMap[c.type]}</span>
-      <h4>${c.title}</h4>
-      <p>${c.desc}</p>
-      <div class="case-meta">
-        <span>📅 ${c.date}</span>
-        <span>📊 ${c.result}</span>
-      </div>
-    </div>`
-  ).join('');
-}
-
-function filterCases(type, el) {
-  document.querySelectorAll('.case-filter').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  renderCases(type);
-}
-
-// ===== 导航高亮 =====
-const navLinks = document.querySelectorAll('.nav-links a');
-navLinks.forEach(link => {
-  link.addEventListener('click', function(e) {
-    e.preventDefault();
-    navLinks.forEach(l => l.classList.remove('active'));
-    this.classList.add('active');
-    const target = document.querySelector(this.getAttribute('href'));
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
+function loadOpsEvents(){
+  // 如果用户使用了导表覆盖，跳过 fetch，直接使用覆盖数据
+  try{var rep=localStorage.getItem('ops-events-replace');if(rep){var rd=JSON.parse(rep);if(Array.isArray(rd)&&rd.length){opsEvents=rd;buildEventMap();return Promise.resolve()}}}catch(e){}
+  return fetch('ops-events.json?t='+Date.now()).then(function(r){return r.json()}).then(function(data){
+    if(Array.isArray(data)&&data.length){
+      var merged=data.slice();
+      try{
+        var saved=localStorage.getItem('ops-events-sync');
+        if(saved){var sd=JSON.parse(saved);if(Array.isArray(sd))mergeEvents(merged,sd)}
+      }catch(e){}
+      opsEvents=merged;
+    }
+    buildEventMap();
+  }).catch(function(){
+    if(!opsEvents.length)opsEvents=_inlineEvents.slice();
+    try{
+      var saved=localStorage.getItem('ops-events-sync');
+      if(saved){var sd=JSON.parse(saved);if(Array.isArray(sd))mergeEvents(opsEvents,sd)}
+    }catch(e){}
+    buildEventMap();
   });
+}
+
+// 先用内联数据构建映射并渲染，再尝试 fetch 最新数据
+buildEventMap();
+renderCalendar();
+renderCases();
+loadOpsEvents().then(function(){renderCalendar()});
+
+// 自动轮询：页面可见时每30秒刷新，不可见时暂停
+var _pollTimer=null;
+function startPoll(){
+  if(_pollTimer)return;
+  _pollTimer=setInterval(function(){
+    var prev=JSON.stringify(opsEvents);
+    loadOpsEvents().then(function(){
+      if(JSON.stringify(opsEvents)!==prev){renderCalendar()}
+    });
+  },30000);
+}
+function stopPoll(){if(_pollTimer){clearInterval(_pollTimer);_pollTimer=null}}
+startPoll();
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){stopPoll()}else{
+    // 切回时立即刷新一次，再启动轮询
+    var prev=JSON.stringify(opsEvents);
+    loadOpsEvents().then(function(){
+      if(JSON.stringify(opsEvents)!==prev){renderCalendar()}
+    });
+    startPoll();
+  }
 });
 
-// ===== 初始化 =====
-renderCalendar();
-renderCases('all');
+// === 粘贴同步功能 ===
+function openSyncModal(){document.getElementById('sync-overlay').classList.add('show');document.getElementById('sync-input').value='';document.getElementById('sync-msg').className='sync-msg';document.getElementById('sync-file-name').textContent='未选择文件';var fi=document.getElementById('sync-file');if(fi)fi.value=''}
+function closeSyncModal(){document.getElementById('sync-overlay').classList.remove('show')}
+
+function handleFileUpload(input){
+  var file=input.files&&input.files[0];
+  if(!file)return;
+  document.getElementById('sync-file-name').textContent=file.name;
+  var msgEl=document.getElementById('sync-msg');
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,dateNF:'yyyy-mm-dd'});
+      var parsed=parseExcelRows(rows);
+      if(!parsed.length){msgEl.className='sync-msg error';msgEl.textContent='未识别到有效数据，请确保表格包含日期、事件名称、类型列';return}
+      // 将解析结果填入 textarea 供用户预览
+      var text=parsed.map(function(e){return e.date+'\t'+e.name+'\t'+e.type}).join('\n');
+      document.getElementById('sync-input').value=text;
+      msgEl.className='sync-msg success';msgEl.textContent='✅ 已从 Excel 识别 '+parsed.length+' 条数据，请点击「逐行新增」或「导表覆盖」确认';
+    }catch(err){
+      msgEl.className='sync-msg error';msgEl.textContent='文件解析失败：'+err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseExcelRows(rows){
+  if(!rows||!rows.length)return[];
+  var validTypes=['活动','功能推广','培训分享','栏目','公司节点'];
+  // 自动识别列：先检查表头行
+  var dateCol=-1,nameCol=-1,typeCol=-1;
+  var header=rows[0]||[];
+  for(var c=0;c<header.length;c++){
+    var h=String(header[c]||'').trim();
+    if(/日期|时间|date/i.test(h)&&dateCol<0)dateCol=c;
+    else if(/事件|名称|活动名|name|标题/i.test(h)&&nameCol<0)nameCol=c;
+    else if(/类型|分类|type|类别/i.test(h)&&typeCol<0)typeCol=c;
+  }
+  var startRow=(dateCol>=0||nameCol>=0||typeCol>=0)?1:0;
+  // 如果没有识别到表头，按位置猜测
+  if(dateCol<0||nameCol<0||typeCol<0){
+    for(var r=startRow;r<Math.min(rows.length,5);r++){
+      var row=rows[r]||[];
+      for(var c2=0;c2<row.length;c2++){
+        var v=String(row[c2]||'').trim();
+        if(dateCol<0&&/^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/.test(v))dateCol=c2;
+        else if(typeCol<0&&validTypes.indexOf(v)>-1)typeCol=c2;
+        else if(nameCol<0&&v.length>1&&!/^\d+$/.test(v))nameCol=c2;
+      }
+      if(dateCol>=0&&nameCol>=0&&typeCol>=0)break;
+    }
+  }
+  if(dateCol<0||nameCol<0||typeCol<0)return[];
+  var results=[];
+  for(var i=startRow;i<rows.length;i++){
+    var row=rows[i]||[];
+    var rawDate=String(row[dateCol]||'').trim();
+    var name=String(row[nameCol]||'').trim();
+    var type=String(row[typeCol]||'').trim();
+    if(!rawDate||!name||!type)continue;
+    // 解析日期
+    var dm=rawDate.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if(!dm)continue;
+    var date=dm[1]+'-'+(dm[2].length<2?'0'+dm[2]:dm[2])+'-'+(dm[3].length<2?'0'+dm[3]:dm[3]);
+    if(validTypes.indexOf(type)<0)continue;
+    results.push({date:date,name:name,type:type});
+  }
+  return results;
+}
+
+function parsePastedData(raw){
+  var lines=raw.trim().split('\n').filter(function(l){return l.trim()});
+  var results=[];
+  var validTypes=['活动','功能推广','培训分享','栏目','公司节点'];
+  for(var i=0;i<lines.length;i++){
+    var parts=lines[i].indexOf('\t')>-1?lines[i].split('\t'):lines[i].split(',');
+    parts=parts.map(function(s){return s.trim()});
+    if(parts.length<3)continue;
+    // 尝试找到日期列（支持 yyyy-mm-dd 或 yyyy/mm/dd）
+    var date=null,name=null,type=null;
+    for(var j=0;j<parts.length;j++){
+      var m=parts[j].match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if(m&&!date){date=m[1]+'-'+(m[2].length<2?'0'+m[2]:m[2])+'-'+(m[3].length<2?'0'+m[3]:m[3]);continue}
+      if(validTypes.indexOf(parts[j])>-1&&!type){type=parts[j];continue}
+      if(!name&&parts[j])name=parts[j];
+    }
+    if(date&&name&&type)results.push({date:date,name:name,type:type});
+  }
+  return results;
+}
+
+function applySyncData(){
+  var raw=document.getElementById('sync-input').value;
+  var msgEl=document.getElementById('sync-msg');
+  if(!raw.trim()){msgEl.className='sync-msg error';msgEl.textContent='请先粘贴数据';return}
+  var parsed=parsePastedData(raw);
+  if(!parsed.length){msgEl.className='sync-msg error';msgEl.textContent='未解析到有效数据，请确认格式：日期(yyyy-mm-dd) + 事件名 + 类型(活动/功能推广/培训分享/栏目/公司节点)';return}
+  // 合并：新增数据，不清除原有数据（按 date+name 去重）
+  var existSet={};
+  opsEvents.forEach(function(e){existSet[e.date+'|'+e.name]=1});
+  var added=0;
+  parsed.forEach(function(e){
+    if(!existSet[e.date+'|'+e.name]){opsEvents.push(e);existSet[e.date+'|'+e.name]=1;added++}
+  });
+  opsEvents.sort(function(a,b){return a.date.localeCompare(b.date)});
+  // 只把用户粘贴的增量数据存入 localStorage（排除内联数据）
+  try{
+    var inlineSet={};
+    _inlineEvents.forEach(function(e){inlineSet[e.date+'|'+e.name]=1});
+    var userOnly=opsEvents.filter(function(e){return !inlineSet[e.date+'|'+e.name]});
+    localStorage.setItem('ops-events-sync',JSON.stringify(userOnly));
+  }catch(e){}
+  buildEventMap();renderCalendar();
+  msgEl.className='sync-msg success';msgEl.textContent='✅ 同步成功！新增 '+added+' 条，跳过 '+(parsed.length-added)+' 条重复，当前共 '+opsEvents.length+' 条';
+  setTimeout(closeSyncModal,1500);
+}
+
+function clearSyncData(){
+  try{localStorage.removeItem('ops-events-sync')}catch(e){}
+  opsEvents=_inlineEvents.slice();
+  buildEventMap();renderCalendar();
+  var msgEl=document.getElementById('sync-msg');
+  msgEl.className='sync-msg success';msgEl.textContent='已清除本地同步数据，恢复为内置数据';
+  setTimeout(closeSyncModal,1200);
+}
+
+function replaceAllEvents(){
+  var raw=document.getElementById('sync-input').value;
+  var msgEl=document.getElementById('sync-msg');
+  if(!raw.trim()){msgEl.className='sync-msg error';msgEl.textContent='请先粘贴数据';return}
+  var parsed=parsePastedData(raw);
+  if(!parsed.length){msgEl.className='sync-msg error';msgEl.textContent='未解析到有效数据，请确认格式：日期(yyyy-mm-dd) + 事件名 + 类型(活动/功能推广/培训分享/栏目/公司节点)';return}
+  // 导表覆盖：用粘贴数据完全替换当前所有事件
+  opsEvents=parsed.slice();
+  opsEvents.sort(function(a,b){return a.date.localeCompare(b.date)});
+  try{localStorage.setItem('ops-events-replace',JSON.stringify(opsEvents));localStorage.removeItem('ops-events-sync')}catch(e){}
+  buildEventMap();renderCalendar();
+  msgEl.className='sync-msg success';msgEl.textContent='✅ 导表覆盖成功！共 '+parsed.length+' 条事件已替换全部数据。点击「复位」可还原';
+  setTimeout(closeSyncModal,1800);
+}
+
+function resetSyncData(){
+  try{localStorage.removeItem('ops-events-sync');localStorage.removeItem('ops-events-replace')}catch(e){}
+  // 复位：还原为内置数据（_inlineEvents = 当前多维表记录快照）
+  opsEvents=_inlineEvents.slice();
+  buildEventMap();renderCalendar();
+  var msgEl=document.getElementById('sync-msg');
+  msgEl.className='sync-msg success';msgEl.textContent='✅ 已复位，恢复为多维表原始记录（'+_inlineEvents.length+' 条）';
+  setTimeout(closeSyncModal,1200);
+}
+
+// 页面加载时读取 localStorage 中的用户同步数据，合并到内联数据
+(function(){
+  try{
+    // 优先检查导表覆盖数据
+    var replaced=localStorage.getItem('ops-events-replace');
+    if(replaced){var rd=JSON.parse(replaced);if(Array.isArray(rd)&&rd.length){opsEvents=rd;buildEventMap();renderCalendar();return}}
+    // 否则读取增量同步数据
+    var saved=localStorage.getItem('ops-events-sync');
+    if(saved){var d=JSON.parse(saved);if(Array.isArray(d)&&d.length){mergeEvents(opsEvents,d);buildEventMap();renderCalendar()}}
+  }catch(e){}
+})();
+
+// Nav bar: show on scroll, hide at top
+(function(){
+  var nav=document.querySelector('.nav-tabs');
+  var threshold=80;
+  window.addEventListener('scroll',function(){
+    if(window.scrollY>threshold){nav.classList.add('visible')}
+    else{nav.classList.remove('visible')}
+  },{passive:true});
+})();
+
+(function(){
+  var nav=document.querySelector('.nav-tabs');
+  var threshold=200;
+  window.addEventListener('scroll',function(){
+    if(window.scrollY>threshold){nav.classList.add('visible')}
+    else{nav.classList.remove('visible')}
+  });
+})();
 </script>
 </body>
 </html>
